@@ -1,0 +1,103 @@
+@model PortfolioItem
+@using PixelPivotBD.Web.Models
+@{
+    var landing = ViewData["Landing"] as LandingPageViewModel ?? new LandingPageViewModel();
+
+    ViewData["Settings"] = landing.Settings;
+    ViewData["SocialLinks"] = landing.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(landing.Settings, landing.SocialLinks, landing.Services);
+    ViewData["Title"] = $"{Model.Title} — Case Study | {landing.Settings.CompanyName}";
+    ViewData["MetaDescription"] = Model.ShortDescription;
+
+    ViewData["Seo"] = new SeoSetting
+    {
+        MetaTitle = $"{Model.Title} — Case Study | {landing.Settings.CompanyName}",
+        MetaDescription = Model.ShortDescription,
+        CanonicalUrl = $"/portfolio/{Model.Slug}",
+        OgType = "article",
+        OgTitle = Model.Title,
+        OgDescription = Model.ShortDescription,
+        OgImageUrl = Model.ImageUrl,
+        RobotsDirective = "index, follow"
+    };
+
+    var hasComparison = !string.IsNullOrWhiteSpace(Model.BeforeImageUrl) && !string.IsNullOrWhiteSpace(Model.AfterImageUrl);
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    Model.Title,
+    Model.ShortDescription,
+    Model.Category,
+    new[] { new Breadcrumb("Home", "/"), new Breadcrumb("Projects", "/#portfolio"), new Breadcrumb(Model.Title, null) }))
+
+<section class="section">
+    <div class="container-xxl">
+        <div class="row g-5">
+
+            <div class="col-lg-8">
+                <div class="photo-3d mb-5" data-reveal style="aspect-ratio: 16 / 9;">
+                    <img class="photo-3d__img lazy-fade" src="@Model.ImageUrl" alt="@Model.Title"
+                         loading="eager" decoding="async" width="900" height="506" />
+                </div>
+
+                <div data-reveal>
+                    <h2 style="font-size: var(--text-2xl);">Project Overview</h2>
+                    <p style="font-size: var(--text-lg); color: var(--ink-600);">
+                        @(Model.FullDescription ?? Model.ShortDescription)
+                    </p>
+                </div>
+
+                @if (hasComparison)
+                {
+                    <div class="mt-5" data-reveal>
+                        <h3 style="font-size: var(--text-xl);">Before &amp; After</h3>
+                        <p style="color: var(--ink-500); font-size: var(--text-sm);">
+                            Drag the handle across the image to compare.
+                        </p>
+
+                        <div class="compare" data-compare style="--pos: 50%;"
+                             role="group" aria-label="Before and after comparison">
+                            <img class="compare__img" src="@Model.BeforeImageUrl" alt="Before the move" loading="lazy" />
+                            <img class="compare__img compare__after" src="@Model.AfterImageUrl" alt="After the move" loading="lazy" />
+                            <span class="compare__tag compare__tag--before">Before</span>
+                            <span class="compare__tag compare__tag--after">After</span>
+                            <div class="compare__handle" aria-hidden="true">
+                                <span class="compare__grip"><i class="bi bi-arrows-expand-vertical" style="transform: rotate(90deg);"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <aside class="col-lg-4">
+                <div class="card-premium mb-4" data-reveal="right">
+                    <h3 style="font-size: var(--text-base);">Project Details</h3>
+
+                    <div class="hours-row"><span>Category</span><strong>@Model.Category</strong></div>
+                    @if (!string.IsNullOrWhiteSpace(Model.ClientName))
+                    {
+                        <div class="hours-row"><span>Client</span><strong>@Model.ClientName</strong></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Location))
+                    {
+                        <div class="hours-row"><span>Location</span><strong>@Model.Location</strong></div>
+                    }
+                    @if (Model.CompletedOn.HasValue)
+                    {
+                        <div class="hours-row"><span>Completed</span><strong>@Model.CompletedOn.Value.ToString("MMMM yyyy")</strong></div>
+                    }
+                </div>
+
+                <div class="cta-band" data-reveal="right" data-reveal-delay="120" style="padding: var(--space-6);">
+                    <h3 style="color: var(--white); font-size: var(--text-lg);">Have a similar project?</h3>
+                    <p style="color: rgba(255,255,255,.82); font-size: var(--text-sm);">
+                        Tell us the scope and we will return a fixed, written quote within 24 hours.
+                    </p>
+                    <a class="btn btn-accent btn-block" href="/#contact">
+                        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>Discuss Your Project
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,64 @@
+@model PixelPivotBD.Web.Models.PagerViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3"
+         style="border-top: 1px solid var(--admin-line);" aria-label="Pagination">
+
+        <span style="font-size: .8125rem; color: var(--admin-ink-soft);">
+            Showing @Model.FirstItem–@Model.LastItem of @Model.TotalCount.ToString("#,##0")
+        </span>
+
+        <div class="d-flex flex-wrap gap-1">
+            <a class="icon-btn @(Model.Page <= 1 ? "disabled" : "")"
+               href="@Model.UrlFor(Model.Page - 1)"
+               aria-label="Previous page"
+               tabindex="@(Model.Page <= 1 ? "-1" : "0")"
+               style="@(Model.Page <= 1 ? "pointer-events: none; opacity: .45;" : "")">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </a>
+
+            @{
+                // Window of at most 7 page links, centred on the current page.
+                var start = Math.Max(1, Model.Page - 3);
+                var end = Math.Min(Model.TotalPages, start + 6);
+                start = Math.Max(1, end - 6);
+            }
+
+            @if (start > 1)
+            {
+                <a class="icon-btn" href="@Model.UrlFor(1)">1</a>
+                @if (start > 2)
+                {
+                    <span class="icon-btn" style="border: 0; background: transparent;">…</span>
+                }
+            }
+
+            @for (var p = start; p <= end; p++)
+            {
+                <a class="icon-btn @(p == Model.Page ? "is-active" : "")" href="@Model.UrlFor(p)"
+                   aria-current="@(p == Model.Page ? "page" : null)"
+                   style="@(p == Model.Page ? "background: var(--brand-primary); color: #fff; border-color: var(--brand-primary);" : "")">
+                    @p
+                </a>
+            }
+
+            @if (end < Model.TotalPages)
+            {
+                @if (end < Model.TotalPages - 1)
+                {
+                    <span class="icon-btn" style="border: 0; background: transparent;">…</span>
+                }
+                <a class="icon-btn" href="@Model.UrlFor(Model.TotalPages)">@Model.TotalPages</a>
+            }
+
+            <a class="icon-btn"
+               href="@Model.UrlFor(Model.Page + 1)"
+               aria-label="Next page"
+               tabindex="@(Model.Page >= Model.TotalPages ? "-1" : "0")"
+               style="@(Model.Page >= Model.TotalPages ? "pointer-events: none; opacity: .45;" : "")">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </nav>
+}

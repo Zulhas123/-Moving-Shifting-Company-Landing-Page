@@ -1,0 +1,175 @@
+@model LandingPageViewModel
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@{
+    var s = Model.Settings;
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+
+    // One @graph document keeps every entity cross-referenced by @id, which is what
+    // Google prefers over several disconnected JSON-LD blocks.
+    var graph = new List<object>
+    {
+        new Dictionary<string, object?>
+        {
+            ["@type"] = "MovingCompany",
+            ["@id"] = $"{baseUrl}/#organization",
+            ["name"] = s.CompanyName,
+            ["description"] = Model.Seo.MetaDescription ?? s.Tagline,
+            ["url"] = baseUrl,
+            ["logo"] = baseUrl + (s.LogoUrl ?? "/images/logo.svg"),
+            ["image"] = baseUrl + (Model.Seo.OgImageUrl ?? "/images/og-cover.jpg"),
+            ["telephone"] = s.PrimaryPhone,
+            ["email"] = s.PrimaryEmail,
+            ["priceRange"] = "৳৳",
+            ["address"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "PostalAddress",
+                ["streetAddress"] = s.AddressLine,
+                ["addressLocality"] = s.City,
+                ["postalCode"] = s.PostalCode,
+                ["addressCountry"] = s.Country
+            },
+            ["geo"] = string.IsNullOrWhiteSpace(s.Latitude) ? null : new Dictionary<string, object?>
+            {
+                ["@type"] = "GeoCoordinates",
+                ["latitude"] = s.Latitude,
+                ["longitude"] = s.Longitude
+            },
+            ["openingHoursSpecification"] = Model.BusinessHours
+                .Where(h => !h.IsClosed)
+                .Select(h => new Dictionary<string, object?>
+                {
+                    ["@type"] = "OpeningHoursSpecification",
+                    ["dayOfWeek"] = $"https://schema.org/{h.DayLabel}",
+                    ["opens"] = h.OpenTime,
+                    ["closes"] = h.CloseTime
+                }).ToList(),
+            ["sameAs"] = Model.SocialLinks.Select(l => l.Url).ToList(),
+            ["aggregateRating"] = Model.Testimonials.Any() ? new Dictionary<string, object?>
+            {
+                ["@type"] = "AggregateRating",
+                ["ratingValue"] = Model.AverageRating.ToString("0.0"),
+                ["reviewCount"] = Model.Testimonials.Count,
+                ["bestRating"] = 5,
+                ["worstRating"] = 1
+            } : null,
+            ["areaServed"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "Country",
+                ["name"] = s.Country
+            },
+            ["hasOfferCatalog"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "OfferCatalog",
+                ["name"] = "Relocation Services",
+                ["itemListElement"] = Model.Services.Select(service => new Dictionary<string, object?>
+                {
+                    ["@type"] = "Offer",
+                    ["itemOffered"] = new Dictionary<string, object?>
+                    {
+                        ["@type"] = "Service",
+                        ["name"] = service.Title,
+                        ["description"] = service.ShortDescription,
+                        ["url"] = $"{baseUrl}/services/{service.Slug}"
+                    }
+                }).ToList()
+            }
+        },
+
+        new Dictionary<string, object?>
+        {
+            ["@type"] = "WebSite",
+            ["@id"] = $"{baseUrl}/#website",
+            ["url"] = baseUrl,
+            ["name"] = s.CompanyName,
+            ["publisher"] = new Dictionary<string, object?> { ["@id"] = $"{baseUrl}/#organization" },
+            ["inLanguage"] = "en",
+            ["potentialAction"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "SearchAction",
+                ["target"] = new Dictionary<string, object?>
+                {
+                    ["@type"] = "EntryPoint",
+                    ["urlTemplate"] = $"{baseUrl}/blog?q={{search_term_string}}"
+                },
+                ["query-input"] = "required name=search_term_string"
+            }
+        }
+    };
+
+    if (Model.Faqs.Any())
+    {
+        graph.Add(new Dictionary<string, object?>
+        {
+            ["@type"] = "FAQPage",
+            ["@id"] = $"{baseUrl}/#faq",
+            ["mainEntity"] = Model.Faqs.Select(f => new Dictionary<string, object?>
+            {
+                ["@type"] = "Question",
+                ["name"] = f.Question,
+                ["acceptedAnswer"] = new Dictionary<string, object?>
+                {
+                    ["@type"] = "Answer",
+                    ["text"] = f.Answer
+                }
+            }).ToList()
+        });
+    }
+
+    foreach (var review in Model.Testimonials.Take(6))
+    {
+        graph.Add(new Dictionary<string, object?>
+        {
+            ["@type"] = "Review",
+            ["itemReviewed"] = new Dictionary<string, object?> { ["@id"] = $"{baseUrl}/#organization" },
+            ["author"] = new Dictionary<string, object?> { ["@type"] = "Person", ["name"] = review.CustomerName },
+            ["reviewRating"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "Rating",
+                ["ratingValue"] = review.Rating,
+                ["bestRating"] = 5,
+                ["worstRating"] = 1
+            },
+            ["reviewBody"] = review.Message,
+            ["datePublished"] = (review.ReviewedOn ?? review.CreatedAtUtc).ToString("yyyy-MM-dd")
+        });
+    }
+
+    graph.Add(new Dictionary<string, object?>
+    {
+        ["@type"] = "BreadcrumbList",
+        ["itemListElement"] = new List<object>
+        {
+            new Dictionary<string, object?> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Home", ["item"] = baseUrl },
+            new Dictionary<string, object?> { ["@type"] = "ListItem", ["position"] = 2, ["name"] = "Services", ["item"] = $"{baseUrl}/#services" },
+            new Dictionary<string, object?> { ["@type"] = "ListItem", ["position"] = 3, ["name"] = "Contact", ["item"] = $"{baseUrl}/#contact" }
+        }
+    });
+
+    var document = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@graph"] = graph
+    };
+
+    var options = new JsonSerializerOptions
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        // Relaxed encoder so ৳ and other non-ASCII characters are not escaped into \uXXXX.
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Create(
+            System.Text.Unicode.UnicodeRanges.All),
+        WriteIndented = false
+    };
+
+    var json = JsonSerializer.Serialize(document, options);
+}
+
+@* The whole element is emitted raw: Razor encodes the "+" in the type attribute to &#x2B;,
+   which some structured-data extractors match literally and then skip. *@
+@Html.Raw($"<script type=\"application/ld+json\">{json}</script>")
+
+@if (!string.IsNullOrWhiteSpace(Model.Seo.StructuredDataJson))
+{
+    @* Optional raw JSON-LD supplied by an administrator for advanced cases. *@
+    @Html.Raw($"<script type=\"application/ld+json\">{Model.Seo.StructuredDataJson}</script>")
+}

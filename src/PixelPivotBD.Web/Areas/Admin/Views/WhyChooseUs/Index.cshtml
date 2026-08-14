@@ -1,0 +1,111 @@
+@model PagedResult<WhyChooseUsItem>
+@{
+    ViewData["Title"] = ViewData["DisplayName"] as string;
+    var term = ViewData["Query"] as string;
+}
+
+@functions {
+    // Small thumbnail with a graceful fallback when no image has been set.
+    static Microsoft.AspNetCore.Html.IHtmlContent RenderImage(string? url)
+    {
+        var src = string.IsNullOrWhiteSpace(url) ? "/images/placeholder.svg" : url;
+        return new Microsoft.AspNetCore.Html.HtmlString(
+            $"<img class=\"thumb-cell\" src=\"{System.Net.WebUtility.HtmlEncode(src)}\" alt=\"\" loading=\"lazy\" />");
+    }
+
+    // Circular avatar, falling back to initials so the column never looks broken.
+    static Microsoft.AspNetCore.Html.IHtmlContent RenderAvatar(string? url, string? name)
+    {
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            return new Microsoft.AspNetCore.Html.HtmlString(
+                $"<img class=\"thumb-cell\" style=\"width:40px;height:40px;border-radius:50%;\" src=\"{System.Net.WebUtility.HtmlEncode(url)}\" alt=\"\" loading=\"lazy\" />");
+        }
+
+        return new Microsoft.AspNetCore.Html.HtmlString(
+            $"<span class=\"avatar avatar--fallback\" style=\"width:40px;height:40px;font-size:.8125rem;\">{System.Net.WebUtility.HtmlEncode(ViewHelpers.Initials(name))}</span>");
+    }
+
+    // Star rating rendered as filled/empty glyphs.
+    static Microsoft.AspNetCore.Html.IHtmlContent RenderStars(int rating)
+    {
+        var sb = new System.Text.StringBuilder("<span class=\"rating-stars\">");
+        for (var i = 1; i <= 5; i++)
+            sb.Append($"<i class=\"bi {(i <= rating ? "bi-star-fill" : "bi-star")}\"></i>");
+        sb.Append("</span>");
+        return new Microsoft.AspNetCore.Html.HtmlString(sb.ToString());
+    }
+}
+
+@await Html.PartialAsync("_PageHead")
+
+<div class="admin-card">
+    <div class="admin-card__head">
+        <form class="d-flex gap-2" method="get" action="/admin/whychooseus" role="search">
+            <label class="visually-hidden" for="search">Search</label>
+            <input class="form-control form-control-sm" id="search" type="search" name="q" value="@term"
+                   placeholder="Search @((ViewData["DisplayName"] as string)?.ToLowerInvariant())…" style="min-width: 240px;" />
+            <button class="btn btn-outline btn-sm" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button>
+            @if (!string.IsNullOrWhiteSpace(term))
+            {
+                <a class="btn btn-outline btn-sm" href="/admin/whychooseus"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+            }
+        </form>
+
+        <span style="font-size: .8125rem; color: var(--admin-ink-soft);">
+            @Model.TotalCount.ToString("#,##0") item@(Model.TotalCount == 1 ? "" : "s")
+        </span>
+    </div>
+
+    <div class="admin-card__body admin-card__body--flush table-scroll">
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state">
+                <i class="bi @(ViewData["Icon"])" aria-hidden="true"></i>
+                <p class="mb-3">Nothing here yet.</p>
+                <a class="btn btn-primary btn-sm" href="/admin/whychooseus/create">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>Add the first one
+                </a>
+            </div>
+        }
+        else
+        {
+            @Html.AntiForgeryToken()
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 44px;"><span class="visually-hidden">Reorder</span></th>
+                            <th style="width: 60px;">Icon</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                        <th style="width: 160px;">Visibility</th>
+                        <th style="width: 100px;"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+
+                @* Rows are draggable; dropping one posts the new order to the Reorder action. *@
+                <tbody data-sortable="/admin/whychooseus/reorder">
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr class="sortable-row" draggable="true" data-id="@item.Id">
+                            <td>
+                                <span class="icon-btn icon-btn--grab" title="Drag to reorder" aria-hidden="true">
+                                    <i class="bi bi-grip-vertical"></i>
+                                </span>
+                            </td>
+                                <td><span class="icon-badge" style="width:38px;height:38px;font-size:1rem;margin:0;"><i class="bi @item.IconClass"></i></span></td>
+                                <td><strong>@item.Title</strong></td>
+                                <td><span style="font-size:.8125rem;">@ViewHelpers.Excerpt(item.Description, 100)</span></td>
+                            <td>@await Html.PartialAsync("_VisibilityCell", (PixelPivotBD.Domain.Common.BaseEntity)item)</td>
+                            <td>@await Html.PartialAsync("_RowActions", (PixelPivotBD.Domain.Common.BaseEntity)item)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    @await Html.PartialAsync("_Pager", PagerViewModel.From(Model, "/admin/whychooseus",
+        new Dictionary<string, string?> { ["q"] = term }))
+</div>

@@ -1,0 +1,122 @@
+@model BusinessStatistic
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/statistics">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/statistics/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>Counter
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-Label">Label<span class="req">*</span></label>
+                <input class="form-control" id="f-Label" name="Label" type="text" value="@Model.Label" required maxlength="100" />
+                <span class="form-hint">Shown under the number, e.g. 'Successful Moves'.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-Value">Target Value</label>
+                <input class="form-control" id="f-Value" name="Value" type="number" value="@Model.Value" min="0" />
+                <span class="form-hint">The counter animates from zero up to this number.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Prefix">Prefix</label>
+                <input class="form-control" id="f-Prefix" name="Prefix" type="text" value="@Model.Prefix" maxlength="10" />
+                <span class="form-hint">Optional, e.g. '$'.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Suffix">Suffix</label>
+                <input class="form-control" id="f-Suffix" name="Suffix" type="text" value="@Model.Suffix" maxlength="10" />
+                <span class="form-hint">Optional, e.g. '+' or '%'.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-IconClass">Bootstrap Icon</label>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="icon-badge" style="width: 42px; height: 42px; font-size: 1.1rem; margin: 0; flex: 0 0 auto;">
+                        <i class="bi @Model.IconClass" id="p-IconClass"></i>
+                    </span>
+                    <input class="form-control" id="f-IconClass" name="IconClass" type="text" value="@Model.IconClass"
+                           data-icon-input="#p-IconClass" placeholder="bi-star-fill" maxlength="80" />
+                </div>
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/statistics">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,189 @@
+@model BlogPost
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/blog">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/blog/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-newspaper" aria-hidden="true"></i>Article
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label" for="f-Title">Title<span class="req">*</span></label>
+                <input class="form-control" id="f-Title" name="Title" type="text" value="@Model.Title" required maxlength="220" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-Slug">URL Slug</label>
+                <input class="form-control" id="f-Slug" name="Slug" type="text" value="@Model.Slug" data-slug-field data-existing="@(Model.Id > 0 ? "true" : "false")" required maxlength="200" />
+                <span class="form-hint">Used for /blog/{slug}.</span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-Category">Category</label>
+                <input class="form-control" id="f-Category" name="Category" type="text" value="@Model.Category" maxlength="120" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-Tags">Tags</label>
+                <input class="form-control" id="f-Tags" name="Tags" type="text" value="@Model.Tags" maxlength="400" />
+                <span class="form-hint">Comma separated.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-Summary">Summary</label>
+                <textarea class="form-control" id="f-Summary" name="Summary" rows="2">@Model.Summary</textarea>
+                <span class="form-hint">Shown on cards and used as the meta description fallback.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-Content">Content<span class="req">*</span></label>
+                <textarea class="form-control" id="f-Content" name="Content" rows="12" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8125rem;" required>@Model.Content</textarea>
+                <span class="form-hint">Full HTML article body. Use <h2>, <p>, <ul> and <strong>.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>Publishing
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label" for="f-PublishedOnUtc">Publish Date</label>
+                <input class="form-control" id="f-PublishedOnUtc" name="PublishedOnUtc" type="date" value="@(Model.PublishedOnUtc.ToString("yyyy-MM-dd"))" />
+                <span class="form-hint">Posts dated in the future are hidden from the blog index.</span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-ReadTimeMinutes">Read Time (min)</label>
+                <input class="form-control" id="f-ReadTimeMinutes" name="ReadTimeMinutes" type="number" value="@Model.ReadTimeMinutes" min="1" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-AuthorName">Author Name</label>
+                <input class="form-control" id="f-AuthorName" name="AuthorName" type="text" value="@Model.AuthorName" maxlength="150" />
+            </div>
+            <div class="col-md-3">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" id="f-IsFeatured" name="IsFeatured" type="checkbox" value="true" @(Model.IsFeatured ? "checked" : "") />
+                    <input type="hidden" name="IsFeatured" value="false" />
+                    <label class="form-check-label" for="f-IsFeatured">Feature this post</label>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-CoverImageUrl">Cover Image</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-CoverImageUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.CoverImageUrl) ? "/images/placeholder.svg" : Model.CoverImageUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-CoverImageUrl" name="CoverImageUrl" type="text" value="@Model.CoverImageUrl"
+                               data-image-input="#p-CoverImageUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-CoverImageUrl" data-folder="blog" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">1200×675 recommended. Also used as the Open Graph image.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-search" aria-hidden="true"></i>SEO Overrides
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label" for="f-MetaTitle">Meta Title</label>
+                <input class="form-control" id="f-MetaTitle" name="MetaTitle" type="text" value="@Model.MetaTitle" maxlength="200" />
+                <span class="form-hint">Falls back to the article title when empty.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-MetaDescription">Meta Description</label>
+                <textarea class="form-control" id="f-MetaDescription" name="MetaDescription" rows="2">@Model.MetaDescription</textarea>
+                <span class="form-hint">Aim for 140–160 characters.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-MetaKeywords">Meta Keywords</label>
+                <input class="form-control" id="f-MetaKeywords" name="MetaKeywords" type="text" value="@Model.MetaKeywords" maxlength="400" />
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/blog">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

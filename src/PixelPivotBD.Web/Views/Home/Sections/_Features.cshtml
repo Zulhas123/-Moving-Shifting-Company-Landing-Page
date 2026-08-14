@@ -1,0 +1,63 @@
+@model LandingPageViewModel
+
+@if (Model.Features.Any())
+{
+    <section class="section" id="features">
+        <div class="container-xxl">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-5">
+                    <div class="section-head section-head--start" data-reveal="left">
+                        <span class="eyebrow"><i class="bi bi-stars" aria-hidden="true"></i>Features &amp; Benefits</span>
+                        <h2 class="section-title">Built-In Advantages You <span class="text-gradient">Never Pay Extra For</span></h2>
+                        <p class="section-subtitle">
+                            Every item below is included in the quoted price. Competitors bill most of these as add-ons.
+                        </p>
+                    </div>
+
+                    <div class="mt-4" data-reveal="left" data-reveal-delay="140">
+                        <a class="btn btn-primary btn-lg" href="#pricing">
+                            <i class="bi bi-tags-fill" aria-hidden="true"></i>Compare Packages
+                        </a>
+                    </div>
+
+                    <div class="d-none d-lg-flex justify-content-center mt-5" aria-hidden="true">
+                        <div class="cube-3d" style="position: relative;">
+                            <div class="cube-3d__face"><i class="bi bi-box-seam"></i></div>
+                            <div class="cube-3d__face"><i class="bi bi-truck"></i></div>
+                            <div class="cube-3d__face"><i class="bi bi-shield-check"></i></div>
+                            <div class="cube-3d__face"><i class="bi bi-house-heart"></i></div>
+                            <div class="cube-3d__face"><i class="bi bi-clock-history"></i></div>
+                            <div class="cube-3d__face"><i class="bi bi-geo-alt"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="row g-4">
+                        @foreach (var (feature, index) in Model.Features.Select((f, i) => (f, i)))
+                        {
+                            <div class="col-sm-6">
+                                <div class="card-premium h-100 tilt-3d" data-tilt data-tilt-max="6"
+                                     data-reveal data-reveal-delay="@(index * 70)"
+                                     style="padding: var(--space-5);">
+
+                                    <span class="tilt-3d__gloss" aria-hidden="true"></span>
+
+                                    <div class="tilt-3d__layer tilt-3d__layer--shallow">
+                                        <span class="icon-badge icon-badge--accent" aria-hidden="true"
+                                              style="width: 52px; height: 52px; font-size: 1.35rem;">
+                                            <i class="bi @feature.IconClass"></i>
+                                        </span>
+                                        <h3 style="font-size: var(--text-base);">@feature.Title</h3>
+                                        <p style="font-size: var(--text-sm); color: var(--ink-500); margin: 0;">@feature.Description</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

@@ -1,0 +1,67 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+
+@if (Model.BlogPosts.Any())
+{
+    <section class="section section--muted" id="blog">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-newspaper" aria-hidden="true"></i>Latest From the Blog</span>
+                <h2 class="section-title">Moving Guides &amp; <span class="text-gradient">Company News</span></h2>
+                <p class="section-subtitle">
+                    Practical advice from crews who have completed over twelve thousand moves.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (post, index) in Model.BlogPosts.Take(3).Select((p, i) => (p, i)))
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card-premium h-100 d-flex flex-column p-0 overflow-hidden"
+                                 data-reveal data-reveal-delay="@(index * 100)">
+
+                            <a href="/blog/@post.Slug" class="photo-3d" style="aspect-ratio: 16 / 10; display: block;"
+                               aria-label="Read @post.Title">
+                                <img class="photo-3d__img lazy-fade"
+                                     src="@(post.CoverImageUrl ?? "/images/blog/placeholder.svg")"
+                                     alt="@post.Title" loading="lazy" decoding="async" width="600" height="375" />
+                            </a>
+
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                                    <span class="chip">@post.Category</span>
+                                    <span style="font-size: var(--text-xs); color: var(--ink-400);">
+                                        <i class="bi bi-clock" aria-hidden="true"></i> @post.ReadTimeMinutes min read
+                                    </span>
+                                </div>
+
+                                <h3 style="font-size: var(--text-lg);">
+                                    <a href="/blog/@post.Slug" style="color: inherit;">@post.Title</a>
+                                </h3>
+
+                                <p style="font-size: var(--text-sm); color: var(--ink-500);">
+                                    @ViewHelpers.Excerpt(post.Summary, 120)
+                                </p>
+
+                                <div class="d-flex align-items-center justify-content-between mt-auto pt-3"
+                                     style="border-top: 1px solid var(--ink-100); font-size: var(--text-xs); color: var(--ink-400);">
+                                    <span><i class="bi bi-person-circle" aria-hidden="true"></i> @post.AuthorName</span>
+                                    <time datetime="@post.PublishedOnUtc.ToString("yyyy-MM-dd")">
+                                        @post.PublishedOnUtc.ToString("dd MMM yyyy")
+                                    </time>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+
+            <div class="text-center mt-5" data-reveal>
+                <a class="btn btn-outline btn-lg" href="/blog">
+                    Browse All Articles<i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+}

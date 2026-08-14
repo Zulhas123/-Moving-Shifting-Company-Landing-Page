@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 506" width="900" height="506" role="img" aria-label="Storage Between Moves">
+  <defs>
+    <linearGradient id="g606" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r606" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p606" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="506" fill="url(#g606)"/>
+  <rect width="900" height="506" fill="url(#p606)"/>
+  <rect width="900" height="506" fill="url(#r606)"/>
+  <circle cx="752" cy="450" r="42" fill="#ffffff" fill-opacity="0.05"/><circle cx="682" cy="222" r="79" fill="#ffffff" fill-opacity="0.03"/><circle cx="465" cy="243" r="92" fill="#ffffff" fill-opacity="0.03"/><circle cx="683" cy="458" r="58" fill="#ffffff" fill-opacity="0.07"/><circle cx="308" cy="9" r="77" fill="#ffffff" fill-opacity="0.05"/><circle cx="346" cy="49" r="84" fill="#ffffff" fill-opacity="0.03"/><circle cx="425" cy="275" r="43" fill="#ffffff" fill-opacity="0.05"/>
+  <g transform="translate(450.0, 222.64) scale(1.6866666666666668)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M0 -24 20 -16v14C20 12 10 22 0 26-10 22-20 12-20 -2v-14z"/><path d="M-8 0 -2 7 9 -6"/></g>
+  <text x="450.0" y="318.78" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="22.77">Storage Between Moves</text>
+  
+</svg>

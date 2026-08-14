@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="After">
+  <defs>
+    <linearGradient id="g302" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r302" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p302" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#g302)"/>
+  <rect width="800" height="500" fill="url(#p302)"/>
+  <rect width="800" height="500" fill="url(#r302)"/>
+  <circle cx="570" cy="275" r="105" fill="#ffffff" fill-opacity="0.05"/><circle cx="486" cy="480" r="59" fill="#ffffff" fill-opacity="0.03"/><circle cx="387" cy="203" r="60" fill="#ffffff" fill-opacity="0.07"/><circle cx="793" cy="202" r="78" fill="#ffffff" fill-opacity="0.07"/><circle cx="115" cy="338" r="104" fill="#ffffff" fill-opacity="0.03"/><circle cx="654" cy="112" r="109" fill="#ffffff" fill-opacity="0.03"/><circle cx="512" cy="500" r="41" fill="#ffffff" fill-opacity="0.07"/>
+  <g transform="translate(400.0, 220.0) scale(1.6666666666666667)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-20 24V-20h24v44"/><path d="M4 24V-4h16v28"/><path d="M-13 -12h4M-13 -2h4M-13 8h4M-1 -12h4M-1 -2h4M-1 8h4M10 4h4M10 14h4"/></g>
+  <text x="400.0" y="315.0" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="22.5">After</text>
+  
+</svg>

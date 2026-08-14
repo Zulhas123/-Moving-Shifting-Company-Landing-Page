@@ -1,0 +1,272 @@
+@model SiteSettings
+@{
+    ViewData["Title"] = "Site Settings";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi bi-gear-fill" style="color: var(--brand-primary);" aria-hidden="true"></i>Site Settings</h1>
+        <p>Business identity, contact details, brand theme and feature toggles. Changes go live immediately.</p>
+    </div>
+
+    <a class="btn btn-outline" href="/" target="_blank">
+        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Preview Site
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/settings" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="IsActive" value="true" />
+    <input type="hidden" name="DisplayOrder" value="@Model.DisplayOrder" />
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+
+            @* ------------------------------------------------ Identity ------------------------------------------------ *@
+            <div class="admin-card mb-3">
+                <div class="admin-card__head"><h2><i class="bi bi-building me-2" aria-hidden="true"></i>Business Identity</h2></div>
+                <div class="admin-card__body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="CompanyName">Company Name<span class="req">*</span></label>
+                            <input class="form-control" id="CompanyName" name="CompanyName" value="@Model.CompanyName" required maxlength="150" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Tagline">Tagline (long)</label>
+                            <input class="form-control" id="Tagline" name="Tagline" value="@Model.Tagline" maxlength="200" />
+                            <span class="form-hint">Used in the page title and as a meta description fallback.</span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="ShortTagline">Header Tagline (short)</label>
+                            <input class="form-control" id="ShortTagline" name="ShortTagline" value="@Model.ShortTagline"
+                                   maxlength="60" placeholder="Moving &amp; Shifting Experts" />
+                            <span class="form-hint">
+                                The single line under the logo in the header. Keep it under about 30 characters —
+                                longer text is trimmed with an ellipsis so the header never grows.
+                            </span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="LogoUrl">Logo</label>
+                            <div class="image-picker">
+                                <img class="image-picker__preview" id="p-logo" alt=""
+                                     src="@(string.IsNullOrWhiteSpace(Model.LogoUrl) ? "/images/placeholder.svg" : Model.LogoUrl)" />
+                                <div class="flex-grow-1">
+                                    <input class="form-control mb-2" id="LogoUrl" name="LogoUrl" value="@Model.LogoUrl"
+                                           data-image-input="#p-logo" maxlength="300" />
+                                    <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                                        <input type="file" accept="image/*" hidden data-quick-upload="#LogoUrl" data-folder="branding" />
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="FaviconUrl">Favicon</label>
+                            <input class="form-control" id="FaviconUrl" name="FaviconUrl" value="@Model.FaviconUrl" maxlength="300" />
+                            <span class="form-hint">SVG or ICO, 32×32 or larger.</span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="LogoDarkUrl">Dark-background Logo</label>
+                            <input class="form-control" id="LogoDarkUrl" name="LogoDarkUrl" value="@Model.LogoDarkUrl" maxlength="300" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="FooterAbout">Footer About Text</label>
+                            <textarea class="form-control" id="FooterAbout" name="FooterAbout" rows="3" maxlength="2000">@Model.FooterAbout</textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="CopyrightText">Copyright Line</label>
+                            <input class="form-control" id="CopyrightText" name="CopyrightText" value="@Model.CopyrightText" maxlength="200" />
+                            <span class="form-hint">The year is prefixed automatically.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ------------------------------------------------ Contact ------------------------------------------------ *@
+            <div class="admin-card mb-3">
+                <div class="admin-card__head"><h2><i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>Contact Details</h2></div>
+                <div class="admin-card__body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="PrimaryEmail">Primary Email</label>
+                            <input class="form-control" id="PrimaryEmail" name="PrimaryEmail" type="email" value="@Model.PrimaryEmail" maxlength="200" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="SupportEmail">Support Email</label>
+                            <input class="form-control" id="SupportEmail" name="SupportEmail" type="email" value="@Model.SupportEmail" maxlength="200" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="PrimaryPhone">Primary Phone</label>
+                            <input class="form-control" id="PrimaryPhone" name="PrimaryPhone" value="@Model.PrimaryPhone" maxlength="50" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="SecondaryPhone">Secondary Phone</label>
+                            <input class="form-control" id="SecondaryPhone" name="SecondaryPhone" value="@Model.SecondaryPhone" maxlength="50" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="WhatsAppNumber">WhatsApp Number</label>
+                            <input class="form-control" id="WhatsAppNumber" name="WhatsAppNumber" value="@Model.WhatsAppNumber" maxlength="50" />
+                            <span class="form-hint">Digits only with country code, e.g. 8801711000000.</span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="AddressLine">Street Address</label>
+                            <input class="form-control" id="AddressLine" name="AddressLine" value="@Model.AddressLine" maxlength="500" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="City">City</label>
+                            <input class="form-control" id="City" name="City" value="@Model.City" maxlength="100" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="PostalCode">Postal Code</label>
+                            <input class="form-control" id="PostalCode" name="PostalCode" value="@Model.PostalCode" maxlength="20" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="Country">Country</label>
+                            <input class="form-control" id="Country" name="Country" value="@Model.Country" maxlength="100" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="GoogleMapsEmbedUrl">Google Maps Embed URL</label>
+                            <input class="form-control" id="GoogleMapsEmbedUrl" name="GoogleMapsEmbedUrl" value="@Model.GoogleMapsEmbedUrl" maxlength="1000" />
+                            <span class="form-hint">In Google Maps choose Share → Embed a map, then paste only the src URL here.</span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label" for="Latitude">Latitude</label>
+                            <input class="form-control" id="Latitude" name="Latitude" value="@Model.Latitude" maxlength="50" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="Longitude">Longitude</label>
+                            <input class="form-control" id="Longitude" name="Longitude" value="@Model.Longitude" maxlength="50" />
+                            <span class="form-hint">Used in LocalBusiness structured data.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ------------------------------------------------ Theme ------------------------------------------------ *@
+            <div class="admin-card mb-3">
+                <div class="admin-card__head"><h2><i class="bi bi-palette-fill me-2" aria-hidden="true"></i>Brand Theme</h2></div>
+                <div class="admin-card__body">
+                    <div class="row g-3">
+                        @foreach (var (id, label, value, hint) in new[]
+                        {
+                            ("PrimaryColor", "Primary Colour", Model.PrimaryColor, "Buttons, links and section accents."),
+                            ("SecondaryColor", "Secondary Colour", Model.SecondaryColor, "Dark sections and the footer."),
+                            ("AccentColor", "Accent Colour", Model.AccentColor, "Highlights and primary call-to-action buttons.")
+                        })
+                        {
+                            <div class="col-md-4">
+                                <label class="form-label" for="@id">@label</label>
+                                <div class="d-flex gap-2">
+                                    <input class="color-input" type="color" value="@value"
+                                           oninput="document.getElementById('@id').value = this.value"
+                                           aria-label="@label picker" />
+                                    <input class="form-control" id="@id" name="@id" value="@value" maxlength="20" />
+                                </div>
+                                <span class="form-hint">@hint</span>
+                            </div>
+                        }
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="HeadingFont">Heading Font</label>
+                            <input class="form-control" id="HeadingFont" name="HeadingFont" value="@Model.HeadingFont" maxlength="100" />
+                            <span class="form-hint">Any Google Font family name, e.g. Sora, Poppins, Manrope.</span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="BodyFont">Body Font</label>
+                            <input class="form-control" id="BodyFont" name="BodyFont" value="@Model.BodyFont" maxlength="100" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ------------------------------------------------ Marketing ------------------------------------------------ *@
+            <div class="admin-card mb-3">
+                <div class="admin-card__head"><h2><i class="bi bi-megaphone-fill me-2" aria-hidden="true"></i>Marketing &amp; Integrations</h2></div>
+                <div class="admin-card__body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="GoogleAnalyticsId">Google Analytics ID</label>
+                            <input class="form-control" id="GoogleAnalyticsId" name="GoogleAnalyticsId" value="@Model.GoogleAnalyticsId"
+                                   placeholder="G-XXXXXXXXXX" maxlength="100" />
+                            <span class="form-hint">Leave empty to load no analytics script at all.</span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="FacebookPixelId">Facebook Pixel ID</label>
+                            <input class="form-control" id="FacebookPixelId" name="FacebookPixelId" value="@Model.FacebookPixelId" maxlength="100" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="LiveChatScriptUrl">Live Chat Script URL</label>
+                            <input class="form-control" id="LiveChatScriptUrl" name="LiveChatScriptUrl" value="@Model.LiveChatScriptUrl" maxlength="300" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="BrochureFileUrl">Brochure / Catalogue File</label>
+                            <div class="image-picker">
+                                <div class="flex-grow-1">
+                                    <input class="form-control mb-2" id="BrochureFileUrl" name="BrochureFileUrl" value="@Model.BrochureFileUrl" maxlength="300" />
+                                    <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload PDF
+                                        <input type="file" accept=".pdf,.doc,.docx" hidden data-quick-upload="#BrochureFileUrl" data-folder="documents" />
+                                    </label>
+                                </div>
+                            </div>
+                            <span class="form-hint">Powers the "Download Brochure" button in the About section.</span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="UrgencyBannerText">Urgency Banner Text</label>
+                            <input class="form-control" id="UrgencyBannerText" name="UrgencyBannerText" value="@Model.UrgencyBannerText" maxlength="300" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="UrgencyBannerExpiresAtUtc">Offer Expires</label>
+                            <input class="form-control" id="UrgencyBannerExpiresAtUtc" name="UrgencyBannerExpiresAtUtc" type="datetime-local"
+                                   value="@(Model.UrgencyBannerExpiresAtUtc?.ToString("yyyy-MM-ddTHH:mm"))" />
+                            <span class="form-hint">Drives the live countdown. The banner hides itself when it expires.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ------------------------------------------------ Sidebar ------------------------------------------------ *@
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Feature Toggles</h2></div>
+
+                <div class="admin-card__body">
+                    @foreach (var (id, label, value, hint) in new[]
+                    {
+                        ("EnableUrgencyBanner", "Urgency banner", Model.EnableUrgencyBanner, "Top offer bar with countdown."),
+                        ("EnableExitIntentPopup", "Exit-intent popup", Model.EnableExitIntentPopup, "Discount offer when a visitor leaves."),
+                        ("EnableNewsletter", "Newsletter sign-up", Model.EnableNewsletter, "Footer subscription form."),
+                        ("EnableLiveChat", "Live chat button", Model.EnableLiveChat, "Floating chat action."),
+                        ("EnableThreeDEffects", "3D effects", Model.EnableThreeDEffects, "Tilt, flip and parallax animations.")
+                    })
+                    {
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" id="@id" name="@id" type="checkbox" value="true" checked="@value" />
+                            <input type="hidden" name="@id" value="false" />
+                            <label class="form-check-label" for="@id">@label</label>
+                            <span class="form-hint">@hint</span>
+                        </div>
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

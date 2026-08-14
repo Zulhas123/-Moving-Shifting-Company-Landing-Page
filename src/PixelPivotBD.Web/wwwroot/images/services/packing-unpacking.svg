@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 462" width="820" height="462" role="img" aria-label="Packing & Unpacking">
+  <defs>
+    <linearGradient id="g514" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r514" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p514" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="820" height="462" fill="url(#g514)"/>
+  <rect width="820" height="462" fill="url(#p514)"/>
+  <rect width="820" height="462" fill="url(#r514)"/>
+  <circle cx="366" cy="56" r="58" fill="#ffffff" fill-opacity="0.03"/><circle cx="422" cy="212" r="78" fill="#ffffff" fill-opacity="0.05"/><circle cx="278" cy="292" r="72" fill="#ffffff" fill-opacity="0.05"/><circle cx="331" cy="246" r="65" fill="#ffffff" fill-opacity="0.03"/><circle cx="689" cy="459" r="46" fill="#ffffff" fill-opacity="0.07"/><circle cx="104" cy="187" r="68" fill="#ffffff" fill-opacity="0.05"/><circle cx="214" cy="103" r="96" fill="#ffffff" fill-opacity="0.05"/>
+  <g transform="translate(410.0, 203.28) scale(1.54)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-22 -14 0 -24l22 10v20L0 26l-22-10z"/><path d="M-22 -14 0 -4l22 -10M0 -4v30"/></g>
+  <text x="410.0" y="291.06" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="20.79">Packing & Unpacking</text>
+  
+</svg>

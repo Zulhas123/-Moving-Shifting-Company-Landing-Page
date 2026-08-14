@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Expert packing team">
+  <defs>
+    <linearGradient id="g132" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r132" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p132" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#g132)"/>
+  <rect width="1920" height="1080" fill="url(#p132)"/>
+  <rect width="1920" height="1080" fill="url(#r132)"/>
+  <circle cx="844" cy="319" r="179" fill="#ffffff" fill-opacity="0.03"/><circle cx="1838" cy="350" r="85" fill="#ffffff" fill-opacity="0.05"/><circle cx="250" cy="51" r="138" fill="#ffffff" fill-opacity="0.05"/><circle cx="531" cy="415" r="190" fill="#ffffff" fill-opacity="0.03"/><circle cx="1348" cy="821" r="138" fill="#ffffff" fill-opacity="0.07"/><circle cx="1354" cy="1018" r="233" fill="#ffffff" fill-opacity="0.07"/><circle cx="1799" cy="766" r="172" fill="#ffffff" fill-opacity="0.07"/>
+  <g transform="translate(960.0, 475.2) scale(3.6)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-22 -14 0 -24l22 10v20L0 26l-22-10z"/><path d="M-22 -14 0 -4l22 -10M0 -4v30"/></g>
+  <text x="960.0" y="680.4" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="48.6">Expert packing team</text>
+  <text x="960.0" y="756.0" text-anchor="middle" fill="#ffffff" fill-opacity="0.5" font-family="Inter,Segoe UI,sans-serif" font-size="35.64">Trained, in-house crews</text>
+</svg>

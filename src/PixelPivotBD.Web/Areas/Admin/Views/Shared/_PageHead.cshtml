@@ -1,0 +1,24 @@
+@{
+    var name = ViewData["DisplayName"] as string ?? "Content";
+    var icon = ViewData["Icon"] as string ?? "bi-collection";
+    var description = ViewData["Description"] as string;
+    var route = ViewData["RouteName"] as string ?? "";
+    var showCreate = ViewData["ShowCreate"] as bool? ?? true;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi @icon" style="color: var(--brand-primary);" aria-hidden="true"></i>@name</h1>
+        @if (!string.IsNullOrWhiteSpace(description))
+        {
+            <p>@description</p>
+        }
+    </div>
+
+    @if (showCreate)
+    {
+        <a class="btn btn-primary" href="/admin/@route/create">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>Add New
+        </a>
+    }
+</div>

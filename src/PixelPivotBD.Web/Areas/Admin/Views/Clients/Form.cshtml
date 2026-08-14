@@ -1,0 +1,118 @@
+@model ClientLogo
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/clients">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/clients/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-buildings" aria-hidden="true"></i>Client
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-Name">Client Name<span class="req">*</span></label>
+                <input class="form-control" id="f-Name" name="Name" type="text" value="@Model.Name" required maxlength="150" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-WebsiteUrl">Website URL</label>
+                <input class="form-control" id="f-WebsiteUrl" name="WebsiteUrl" type="text" value="@Model.WebsiteUrl" maxlength="300" />
+                <span class="form-hint">Optional. Makes the logo clickable.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-LogoUrl">Logo</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-LogoUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.LogoUrl) ? "/images/placeholder.svg" : Model.LogoUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-LogoUrl" name="LogoUrl" type="text" value="@Model.LogoUrl"
+                               data-image-input="#p-LogoUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-LogoUrl" data-folder="logos" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">SVG or transparent PNG works best. Displayed at 46px tall.</span>
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/clients">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

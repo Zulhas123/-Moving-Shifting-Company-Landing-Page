@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 465" width="620" height="465" role="img" aria-label="Banani Clinic Equipment">
+  <defs>
+    <linearGradient id="g105" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r105" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p105" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="620" height="465" fill="url(#g105)"/>
+  <rect width="620" height="465" fill="url(#p105)"/>
+  <rect width="620" height="465" fill="url(#r105)"/>
+  <circle cx="605" cy="178" r="45" fill="#ffffff" fill-opacity="0.03"/><circle cx="319" cy="268" r="74" fill="#ffffff" fill-opacity="0.05"/><circle cx="167" cy="435" r="76" fill="#ffffff" fill-opacity="0.03"/><circle cx="151" cy="51" r="82" fill="#ffffff" fill-opacity="0.05"/><circle cx="173" cy="433" r="87" fill="#ffffff" fill-opacity="0.07"/><circle cx="395" cy="425" r="90" fill="#ffffff" fill-opacity="0.05"/><circle cx="232" cy="362" r="55" fill="#ffffff" fill-opacity="0.07"/>
+  <g transform="translate(310.0, 204.6) scale(1.55)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M0 -24 20 -16v14C20 12 10 22 0 26-10 22-20 12-20 -2v-14z"/><path d="M-8 0 -2 7 9 -6"/></g>
+  <text x="310.0" y="292.95" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="20.925">Banani Clinic Equipment</text>
+  
+</svg>

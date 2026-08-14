@@ -1,0 +1,54 @@
+@model LandingPageViewModel
+@{
+    var comparisons = Model.Portfolio
+        .Where(p => !string.IsNullOrWhiteSpace(p.BeforeImageUrl) && !string.IsNullOrWhiteSpace(p.AfterImageUrl))
+        .Take(3)
+        .ToList();
+}
+
+@if (comparisons.Any())
+{
+    <section class="section section--muted" id="before-after">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Before &amp; After</span>
+                <h2 class="section-title">Drag the Handle to See <span class="text-gradient">the Difference</span></h2>
+                <p class="section-subtitle">
+                    Same room, same day. This is what a professionally managed relocation actually looks like.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (project, index) in comparisons.Select((p, i) => (p, i)))
+                {
+                    <div class="col-lg-@(comparisons.Count == 1 ? "12" : comparisons.Count == 2 ? "6" : "4")">
+                        <div data-reveal="zoom" data-reveal-delay="@(index * 110)">
+
+                            @* --pos drives the clip on the "after" layer; the script updates it on drag. *@
+                            <div class="compare" data-compare style="--pos: 50%;"
+                                 role="group" aria-label="Before and after comparison for @project.Title">
+
+                                <img class="compare__img" src="@project.BeforeImageUrl"
+                                     alt="@project.Title before the move" loading="lazy" decoding="async" />
+
+                                <img class="compare__img compare__after" src="@project.AfterImageUrl"
+                                     alt="@project.Title after the move" loading="lazy" decoding="async" />
+
+                                <span class="compare__tag compare__tag--before">Before</span>
+                                <span class="compare__tag compare__tag--after">After</span>
+
+                                <div class="compare__handle" aria-hidden="true">
+                                    <span class="compare__grip"><i class="bi bi-arrows-expand-vertical" style="transform: rotate(90deg);"></i></span>
+                                </div>
+                            </div>
+
+                            <h3 class="mt-3" style="font-size: var(--text-base);">@project.Title</h3>
+                            <p style="font-size: var(--text-sm); color: var(--ink-500);">@project.Location</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

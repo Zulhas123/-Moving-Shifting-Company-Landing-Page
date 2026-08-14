@@ -1,0 +1,28 @@
+@model SiteSettings
+@{
+    var show = Model.EnableUrgencyBanner
+        && !string.IsNullOrWhiteSpace(Model.UrgencyBannerText)
+        && (Model.UrgencyBannerExpiresAtUtc is null || Model.UrgencyBannerExpiresAtUtc > DateTime.UtcNow);
+}
+
+@if (show)
+{
+    <div class="announce-bar" id="announceBar" role="region" aria-label="Limited time offer">
+        <div class="container-xxl d-flex align-items-center justify-content-center gap-2 flex-wrap">
+            <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+            <span>@Model.UrgencyBannerText</span>
+
+            @if (Model.UrgencyBannerExpiresAtUtc.HasValue)
+            {
+                <span class="d-none d-sm-inline">Ends in</span>
+                <span class="countdown" id="offerCountdown"
+                      data-deadline="@Model.UrgencyBannerExpiresAtUtc.Value.ToString("o")"
+                      aria-label="Offer countdown"></span>
+            }
+        </div>
+
+        <button class="announce-bar__close" id="announceClose" type="button" aria-label="Dismiss offer banner">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+}

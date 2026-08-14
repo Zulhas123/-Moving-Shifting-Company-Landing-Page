@@ -1,0 +1,67 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+
+@if (Model.Faqs.Any())
+{
+    <section class="section" id="faq">
+        <div class="container-xxl">
+            <div class="row g-5">
+
+                <div class="col-lg-5">
+                    <div class="section-head section-head--start" data-reveal="left">
+                        <span class="eyebrow"><i class="bi bi-question-circle-fill" aria-hidden="true"></i>FAQ</span>
+                        <h2 class="section-title">Questions We Answer <span class="text-gradient">Every Single Day</span></h2>
+                        <p class="section-subtitle">
+                            Still unsure about something? Call us — we would rather answer a question now than surprise you on moving day.
+                        </p>
+                    </div>
+
+                    <div class="card-premium mt-4" data-reveal="left" data-reveal-delay="140">
+                        <span class="icon-badge icon-badge--accent" aria-hidden="true">
+                            <i class="bi bi-headset"></i>
+                        </span>
+                        <h3 style="font-size: var(--text-lg);">Still have a question?</h3>
+                        <p style="font-size: var(--text-sm); color: var(--ink-500);">
+                            Our support desk answers seven days a week, including public holidays.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (!string.IsNullOrWhiteSpace(Model.Settings.PrimaryPhone))
+                            {
+                                <a class="btn btn-primary btn-sm" href="@ViewHelpers.TelHref(Model.Settings.PrimaryPhone)">
+                                    <i class="bi bi-telephone-fill" aria-hidden="true"></i>Call Us
+                                </a>
+                            }
+                            <a class="btn btn-outline btn-sm" href="#contact">
+                                <i class="bi bi-envelope-fill" aria-hidden="true"></i>Message Us
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="faq-list" data-reveal="right">
+                        @foreach (var (faq, index) in Model.Faqs.Select((f, i) => (f, i)))
+                        {
+                            var answerId = $"faq-answer-{faq.Id}";
+                            <div class="faq-item @(faq.IsOpenByDefault ? "is-open" : "")">
+                                <button class="faq-question" type="button"
+                                        aria-expanded="@(faq.IsOpenByDefault ? "true" : "false")"
+                                        aria-controls="@answerId">
+                                    <span>@faq.Question</span>
+                                    <span class="faq-question__icon" aria-hidden="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </span>
+                                </button>
+
+                                <div class="faq-answer" id="@answerId" role="region">
+                                    <div class="faq-answer__inner">@faq.Answer</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

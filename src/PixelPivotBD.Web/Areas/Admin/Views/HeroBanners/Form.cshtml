@@ -1,0 +1,186 @@
+@model HeroBanner
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/herobanners">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/herobanners/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-type" aria-hidden="true"></i>Headline & Copy
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-Eyebrow">Eyebrow Label<span class="req">*</span></label>
+                <input class="form-control" id="f-Eyebrow" name="Eyebrow" type="text" value="@Model.Eyebrow" required maxlength="60" />
+                <span class="form-hint">Small tag above the headline, e.g. 'Trusted since 2013'.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-HighlightedWords">Highlighted Words</label>
+                <input class="form-control" id="f-HighlightedWords" name="HighlightedWords" type="text" value="@Model.HighlightedWords" maxlength="120" />
+                <span class="form-hint">Words inside the headline that get the gradient accent.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-Headline">Headline<span class="req">*</span></label>
+                <input class="form-control" id="f-Headline" name="Headline" type="text" value="@Model.Headline" required maxlength="200" />
+                <span class="form-hint">The main H1 of the slide.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-SubHeadline">Sub-headline</label>
+                <textarea class="form-control" id="f-SubHeadline" name="SubHeadline" rows="3">@Model.SubHeadline</textarea>
+                <span class="form-hint">One or two sentences of supporting copy.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-image" aria-hidden="true"></i>Media
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-BackgroundImageUrl">Background Image</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-BackgroundImageUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.BackgroundImageUrl) ? "/images/placeholder.svg" : Model.BackgroundImageUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-BackgroundImageUrl" name="BackgroundImageUrl" type="text" value="@Model.BackgroundImageUrl"
+                               data-image-input="#p-BackgroundImageUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-BackgroundImageUrl" data-folder="hero" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">Full-bleed image behind the slide. 1920×1080 recommended.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-ForegroundImageUrl">Foreground / 3D Image</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-ForegroundImageUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.ForegroundImageUrl) ? "/images/placeholder.svg" : Model.ForegroundImageUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-ForegroundImageUrl" name="ForegroundImageUrl" type="text" value="@Model.ForegroundImageUrl"
+                               data-image-input="#p-ForegroundImageUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-ForegroundImageUrl" data-folder="hero" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">Receives the parallax tilt treatment in the art column.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-BackgroundVideoUrl">Background Video URL</label>
+                <input class="form-control" id="f-BackgroundVideoUrl" name="BackgroundVideoUrl" type="text" value="@Model.BackgroundVideoUrl" />
+                <span class="form-hint">Optional MP4. When set it replaces the background image.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-cursor" aria-hidden="true"></i>Call to Action
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-PrimaryCtaText">Primary Button Text</label>
+                <input class="form-control" id="f-PrimaryCtaText" name="PrimaryCtaText" type="text" value="@Model.PrimaryCtaText" maxlength="60" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-PrimaryCtaUrl">Primary Button URL</label>
+                <input class="form-control" id="f-PrimaryCtaUrl" name="PrimaryCtaUrl" type="text" value="@Model.PrimaryCtaUrl" maxlength="300" />
+                <span class="form-hint">Use an anchor such as #contact, or a full URL.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-SecondaryCtaText">Secondary Button Text</label>
+                <input class="form-control" id="f-SecondaryCtaText" name="SecondaryCtaText" type="text" value="@Model.SecondaryCtaText" maxlength="60" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-SecondaryCtaUrl">Secondary Button URL</label>
+                <input class="form-control" id="f-SecondaryCtaUrl" name="SecondaryCtaUrl" type="text" value="@Model.SecondaryCtaUrl" maxlength="300" />
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/herobanners">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

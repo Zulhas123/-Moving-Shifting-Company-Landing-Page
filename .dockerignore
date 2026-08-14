@@ -1,0 +1,24 @@
+# Build output and caches — never send these to the Docker daemon.
+**/bin/
+**/obj/
+**/out/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/node_modules/
+
+# Local secrets and environment files
+**/.env
+**/*.user
+**/appsettings.Local.json
+**/appsettings.Development.json
+
+# Version control and docs
+.git/
+.gitignore
+**/*.md
+!README.md
+
+# OS noise
+**/.DS_Store
+**/Thumbs.db

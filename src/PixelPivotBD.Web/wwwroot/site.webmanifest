@@ -1,0 +1,13 @@
+{
+  "name": "Pixel Pivot BD — Moving & Shifting Company",
+  "short_name": "Pixel Pivot BD",
+  "description": "Premium home and office relocation services across Bangladesh.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E2148",
+  "theme_color": "#1B3A6B",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/images/apple-touch-icon.svg", "sizes": "180x180", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,37 @@
+@model SiteSettings
+@using PixelPivotBD.Web.Models
+
+<div class="float-stack" role="complementary" aria-label="Quick contact actions">
+
+    @if (!string.IsNullOrWhiteSpace(Model.WhatsAppNumber))
+    {
+        <a class="float-btn float-btn--whatsapp"
+           href="https://wa.me/@Model.WhatsAppNumber?text=@Uri.EscapeDataString($"Hello {Model.CompanyName}, I would like a moving quote.")"
+           target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            <span class="float-btn__label">WhatsApp Us</span>
+        </a>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.PrimaryPhone))
+    {
+        <a class="float-btn float-btn--call" href="@ViewHelpers.TelHref(Model.PrimaryPhone)"
+           aria-label="Call @Model.PrimaryPhone now">
+            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+            <span class="float-btn__label">Call Now</span>
+        </a>
+    }
+
+    @if (Model.EnableLiveChat)
+    {
+        <button class="float-btn float-btn--chat" id="liveChatBtn" type="button" aria-label="Open live chat">
+            <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+            <span class="float-btn__label">Live Chat</span>
+        </button>
+    }
+
+    <a class="float-btn float-btn--top" id="backToTop" href="#home" aria-label="Back to top">
+        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+        <span class="float-btn__label">Back to Top</span>
+    </a>
+</div>

@@ -1,0 +1,93 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+
+    ViewData["Settings"] = s;
+    ViewData["SocialLinks"] = Model.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(s, Model.SocialLinks, Model.Services);
+    ViewData["Title"] = $"Privacy Policy — {s.CompanyName}";
+    ViewData["MetaDescription"] = $"How {s.CompanyName} collects, uses, stores and protects your personal information.";
+    ViewData["Seo"] = new SeoSetting { CanonicalUrl = "/privacy-policy", RobotsDirective = "index, follow" };
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    "Privacy Policy",
+    $"Last updated {DateTime.UtcNow:dd MMMM yyyy}. This policy explains what we collect and why.",
+    "Legal"))
+
+<section class="section">
+    <div class="container-xxl">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="article-body" data-reveal style="font-size: var(--text-base); line-height: 1.85;">
+
+                    <h2>1. Information We Collect</h2>
+                    <p>When you submit an enquiry, request a quote or subscribe to our newsletter, we collect the
+                    details you provide: your name, email address, phone number, moving addresses, preferred date
+                    and any message you write. We also record the technical details your browser sends — IP address,
+                    user agent and referring page — so we can measure which channels bring genuine enquiries.</p>
+
+                    <h2>2. How We Use Your Information</h2>
+                    <ul>
+                        <li>To respond to your enquiry and prepare an accurate quotation</li>
+                        <li>To schedule, execute and follow up on your relocation</li>
+                        <li>To send service updates about a move you have booked</li>
+                        <li>To send marketing emails, but only where you have opted in</li>
+                        <li>To analyse aggregate traffic patterns and improve this website</li>
+                    </ul>
+
+                    <h2>3. Legal Basis for Processing</h2>
+                    <p>We process enquiry data on the basis of your consent, given when you tick the consent box on
+                    a form. Where you become a customer, we process data on the basis of contractual necessity.
+                    Analytics data is processed under legitimate interest and is never used to identify you personally.</p>
+
+                    <h2>4. Information Sharing</h2>
+                    <p>We do not sell, rent or trade your personal information. We share it only with:</p>
+                    <ul>
+                        <li>Our own crew and coordinators assigned to your move</li>
+                        <li>Our insurance underwriter, where a claim is raised</li>
+                        <li>Payment processors, limited strictly to transaction data</li>
+                        <li>Authorities, where disclosure is required by law</li>
+                    </ul>
+
+                    <h2>5. Data Security</h2>
+                    <p>All traffic to this site is encrypted in transit using TLS. Data is stored in an access-controlled
+                    database, administrator accounts require strong passwords and are locked after five failed attempts,
+                    and every form is protected against cross-site request forgery.</p>
+
+                    <h2>6. Data Retention</h2>
+                    <p>Enquiry records are retained for 24 months from last contact. Completed job records are retained
+                    for 7 years to satisfy tax and insurance obligations. Newsletter subscriptions are retained until
+                    you unsubscribe.</p>
+
+                    <h2>7. Your Rights</h2>
+                    <p>You may request a copy of the personal data we hold about you, ask us to correct anything
+                    inaccurate, ask us to delete it where no legal obligation requires us to keep it, or withdraw your
+                    consent to marketing at any time. Email
+                    <a href="mailto:@s.PrimaryEmail">@s.PrimaryEmail</a> and we will respond within 30 days.</p>
+
+                    <h2>8. Cookies</h2>
+                    <p>This site sets a small number of strictly necessary cookies to keep your session and protect
+                    forms against forgery. Where an analytics identifier has been configured by the site owner,
+                    analytics cookies are also set; these can be blocked in your browser without breaking the site.</p>
+
+                    <h2>9. Children's Privacy</h2>
+                    <p>Our services are not directed at children under 16, and we do not knowingly collect their data.</p>
+
+                    <h2>10. Changes to This Policy</h2>
+                    <p>We may update this policy from time to time. Material changes will be announced on this page
+                    with a revised "last updated" date.</p>
+
+                    <h2>11. Contact Us</h2>
+                    <p>
+                        @s.CompanyName<br />
+                        @s.AddressLine, @s.City @s.PostalCode, @s.Country<br />
+                        Email: <a href="mailto:@s.PrimaryEmail">@s.PrimaryEmail</a><br />
+                        Phone: <a href="@ViewHelpers.TelHref(s.PrimaryPhone)">@s.PrimaryPhone</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

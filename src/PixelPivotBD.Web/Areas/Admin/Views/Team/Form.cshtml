@@ -1,0 +1,159 @@
+@model TeamMember
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/team">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/team/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>Profile
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-FullName">Full Name<span class="req">*</span></label>
+                <input class="form-control" id="f-FullName" name="FullName" type="text" value="@Model.FullName" required maxlength="150" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-Designation">Job Title<span class="req">*</span></label>
+                <input class="form-control" id="f-Designation" name="Designation" type="text" value="@Model.Designation" required maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-YearsOfExperience">Years of Experience</label>
+                <input class="form-control" id="f-YearsOfExperience" name="YearsOfExperience" type="number" value="@Model.YearsOfExperience" min="0" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Email">Email</label>
+                <input class="form-control" id="f-Email" name="Email" type="text" value="@Model.Email" maxlength="200" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Phone">Phone</label>
+                <input class="form-control" id="f-Phone" name="Phone" type="text" value="@Model.Phone" maxlength="50" />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-Bio">Biography</label>
+                <textarea class="form-control" id="f-Bio" name="Bio" rows="4">@Model.Bio</textarea>
+                <span class="form-hint">Shown on the reverse face of the 3D flip card.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-PhotoUrl">Photograph</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-PhotoUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.PhotoUrl) ? "/images/placeholder.svg" : Model.PhotoUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-PhotoUrl" name="PhotoUrl" type="text" value="@Model.PhotoUrl"
+                               data-image-input="#p-PhotoUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-PhotoUrl" data-folder="team" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">Square images work best. 400×400 recommended.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-share" aria-hidden="true"></i>Social Profiles
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-LinkedInUrl">LinkedIn URL</label>
+                <input class="form-control" id="f-LinkedInUrl" name="LinkedInUrl" type="text" value="@Model.LinkedInUrl" maxlength="300" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-FacebookUrl">Facebook URL</label>
+                <input class="form-control" id="f-FacebookUrl" name="FacebookUrl" type="text" value="@Model.FacebookUrl" maxlength="300" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-TwitterUrl">X / Twitter URL</label>
+                <input class="form-control" id="f-TwitterUrl" name="TwitterUrl" type="text" value="@Model.TwitterUrl" maxlength="300" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-InstagramUrl">Instagram URL</label>
+                <input class="form-control" id="f-InstagramUrl" name="InstagramUrl" type="text" value="@Model.InstagramUrl" maxlength="300" />
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/team">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

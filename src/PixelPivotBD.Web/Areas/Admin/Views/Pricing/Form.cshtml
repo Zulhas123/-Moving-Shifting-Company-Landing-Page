@@ -1,0 +1,182 @@
+@model PricingPlan
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/pricing">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/pricing/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-tags" aria-hidden="true"></i>Plan Details
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-Name">Plan Name<span class="req">*</span></label>
+                <input class="form-control" id="f-Name" name="Name" type="text" value="@Model.Name" required maxlength="120" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-IconClass">Bootstrap Icon</label>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="icon-badge" style="width: 42px; height: 42px; font-size: 1.1rem; margin: 0; flex: 0 0 auto;">
+                        <i class="bi @Model.IconClass" id="p-IconClass"></i>
+                    </span>
+                    <input class="form-control" id="f-IconClass" name="IconClass" type="text" value="@Model.IconClass"
+                           data-icon-input="#p-IconClass" placeholder="bi-star-fill" maxlength="80" />
+                </div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-Description">Short Description</label>
+                <textarea class="form-control" id="f-Description" name="Description" rows="2">@Model.Description</textarea>
+                <span class="form-hint">One line describing who the plan suits.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-cash-coin" aria-hidden="true"></i>Pricing
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label" for="f-Price">Price</label>
+                <input class="form-control" id="f-Price" name="Price" type="number" value="@Model.Price" step="0.01" min="0" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-OldPrice">Was Price</label>
+                <input class="form-control" id="f-OldPrice" name="OldPrice" type="number" value="@Model.OldPrice" step="0.01" min="0" />
+                <span class="form-hint">Optional. Renders struck through beside the price.</span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-CurrencySymbol">Currency Symbol</label>
+                <input class="form-control" id="f-CurrencySymbol" name="CurrencySymbol" type="text" value="@Model.CurrencySymbol" maxlength="10" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="f-BillingPeriod">Billing Period</label>
+                <input class="form-control" id="f-BillingPeriod" name="BillingPeriod" type="text" value="@Model.BillingPeriod" maxlength="40" />
+                <span class="form-hint">e.g. 'per move'.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-list-check" aria-hidden="true"></i>Features & Badge
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label" for="f-Features">Feature List</label>
+                <textarea class="form-control" id="f-Features" name="Features" rows="8">@Model.Features</textarea>
+                <span class="form-hint">One feature per line. Prefix a line with '-' to show it as not included.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-BadgeText">Badge Text</label>
+                <input class="form-control" id="f-BadgeText" name="BadgeText" type="text" value="@Model.BadgeText" maxlength="40" />
+                <span class="form-hint">e.g. 'Most Popular'. Leave empty for no badge.</span>
+            </div>
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" id="f-IsMostPopular" name="IsMostPopular" type="checkbox" value="true" @(Model.IsMostPopular ? "checked" : "") />
+                    <input type="hidden" name="IsMostPopular" value="false" />
+                    <label class="form-check-label" for="f-IsMostPopular">Highlight this plan</label>
+                </div>
+                <span class="form-hint">Lifts the card and applies accent styling.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-cursor" aria-hidden="true"></i>Call to Action
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-CtaText">Button Text</label>
+                <input class="form-control" id="f-CtaText" name="CtaText" type="text" value="@Model.CtaText" maxlength="60" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-CtaUrl">Button URL</label>
+                <input class="form-control" id="f-CtaUrl" name="CtaUrl" type="text" value="@Model.CtaUrl" maxlength="300" />
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/pricing">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

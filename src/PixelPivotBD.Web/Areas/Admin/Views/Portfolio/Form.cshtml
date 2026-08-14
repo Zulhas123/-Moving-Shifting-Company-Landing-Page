@@ -1,0 +1,195 @@
+@model PortfolioItem
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/portfolio">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/portfolio/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-briefcase" aria-hidden="true"></i>Project
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="f-Title">Project Title<span class="req">*</span></label>
+                <input class="form-control" id="f-Title" name="Title" type="text" value="@Model.Title" required maxlength="180" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-Slug">URL Slug</label>
+                <input class="form-control" id="f-Slug" name="Slug" type="text" value="@Model.Slug" data-slug-field data-existing="@(Model.Id > 0 ? "true" : "false")" required maxlength="200" />
+                <span class="form-hint">Used for /portfolio/{slug}.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Category">Category</label>
+                <input class="form-control" id="f-Category" name="Category" type="text" value="@Model.Category" maxlength="80" />
+                <span class="form-hint">Drives the portfolio filter buttons, e.g. 'Residential'.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-ClientName">Client Name</label>
+                <input class="form-control" id="f-ClientName" name="ClientName" type="text" value="@Model.ClientName" maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Location">Location</label>
+                <input class="form-control" id="f-Location" name="Location" type="text" value="@Model.Location" maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-CompletedOn">Completed On</label>
+                <input class="form-control" id="f-CompletedOn" name="CompletedOn" type="date" value="@(Model.CompletedOn?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" id="f-IsFeatured" name="IsFeatured" type="checkbox" value="true" @(Model.IsFeatured ? "checked" : "") />
+                    <input type="hidden" name="IsFeatured" value="false" />
+                    <label class="form-check-label" for="f-IsFeatured">Feature this project</label>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-ShortDescription">Short Description</label>
+                <textarea class="form-control" id="f-ShortDescription" name="ShortDescription" rows="2">@Model.ShortDescription</textarea>
+                <span class="form-hint">Shown on the card overlay.</span>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-FullDescription">Full Description</label>
+                <textarea class="form-control" id="f-FullDescription" name="FullDescription" rows="12" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8125rem;">@Model.FullDescription</textarea>
+                <span class="form-hint">Shown on the case-study page.</span>
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-images" aria-hidden="true"></i>Images
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label" for="f-ImageUrl">Main Image</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-ImageUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder.svg" : Model.ImageUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-ImageUrl" name="ImageUrl" type="text" value="@Model.ImageUrl"
+                               data-image-input="#p-ImageUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-ImageUrl" data-folder="portfolio" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">Required. Shown in the gallery grid.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-BeforeImageUrl">Before Image</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-BeforeImageUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.BeforeImageUrl) ? "/images/placeholder.svg" : Model.BeforeImageUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-BeforeImageUrl" name="BeforeImageUrl" type="text" value="@Model.BeforeImageUrl"
+                               data-image-input="#p-BeforeImageUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-BeforeImageUrl" data-folder="portfolio" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">Optional. Set both Before and After to enable the comparison slider.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-AfterImageUrl">After Image</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-AfterImageUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.AfterImageUrl) ? "/images/placeholder.svg" : Model.AfterImageUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-AfterImageUrl" name="AfterImageUrl" type="text" value="@Model.AfterImageUrl"
+                               data-image-input="#p-AfterImageUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-AfterImageUrl" data-folder="portfolio" />
+                        </label>
+                    </div>
+                </div>
+                <span class="form-hint">Optional. Must be paired with a Before image.</span>
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/portfolio">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

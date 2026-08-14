@@ -1,0 +1,181 @@
+@model PixelPivotBD.Web.Models.HeaderViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+    var onLanding = Context.Request.Path == "/" || Context.Request.Path == "";
+
+    // Anchors only resolve on the landing page; elsewhere they must route home first.
+    string Anchor(string id) => onLanding ? $"#{id}" : $"/#{id}";
+
+    // One line under the logo. Falls back to the long tagline only if no short one is set.
+    var headerTagline = !string.IsNullOrWhiteSpace(s.ShortTagline) ? s.ShortTagline : s.Tagline;
+
+    var dropdownId = 0;
+}
+
+<header class="site-header @(Model.Solid ? "header--solid" : "")" id="siteHeader">
+    <div class="container-xxl site-header__inner">
+
+        @* ---------------------------------------------------------- Brand ---------------------------------------------------------- *@
+        <a class="brand" href="/" aria-label="@s.CompanyName home">
+            <span class="brand__mark" aria-hidden="true"><i class="bi bi-truck"></i></span>
+            <span class="brand__text">
+                <span class="brand__name">@s.CompanyName</span>
+                @if (!string.IsNullOrWhiteSpace(headerTagline))
+                {
+                    <span class="brand__tagline">@headerTagline</span>
+                }
+            </span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" type="button"
+                aria-expanded="false" aria-controls="navCollapse" aria-label="Toggle navigation menu">
+            <i class="bi bi-list"></i>
+        </button>
+
+        @* ---------------------------------------------------------- Navigation ---------------------------------------------------------- *@
+        <div class="nav-collapse" id="navCollapse">
+            <nav aria-label="Primary">
+                <ul class="nav-list">
+
+                    <li class="nav-item"><a class="nav-link" href="@Anchor("home")">Home</a></li>
+
+                    @{
+                        // Each dropdown: parent anchor plus its child links. Keeping the data here
+                        // rather than repeating markup keeps the six menus consistent.
+                        var menus = new (string Label, string ParentAnchor, (string Text, string Url, string Icon)[] Items)[]
+                        {
+                            ("About", "about", new[]
+                            {
+                                ("Company Overview",     Anchor("about"),          "bi-building"),
+                                ("Why Choose Us",        Anchor("why-us"),         "bi-shield-fill-check"),
+                                ("Features & Benefits",  Anchor("features"),       "bi-stars"),
+                                ("How We Work",          Anchor("process"),        "bi-diagram-3-fill"),
+                                ("Our Team",             Anchor("team"),           "bi-people-fill"),
+                                ("Certifications",       Anchor("certifications"), "bi-award-fill")
+                            }),
+
+                            ("Projects", "portfolio", new[]
+                            {
+                                ("Recent Projects",  Anchor("portfolio"),    "bi-briefcase-fill"),
+                                ("Before & After",   Anchor("before-after"), "bi-arrow-left-right"),
+                                ("Client Logos",     Anchor("clients"),      "bi-buildings-fill"),
+                                ("Customer Reviews", Anchor("testimonials"), "bi-chat-quote-fill")
+                            }),
+
+                            ("Resources", "blog", new[]
+                            {
+                                ("Blog & Guides",   "/blog",           "bi-newspaper"),
+                                ("FAQ",             Anchor("faq"),     "bi-question-circle-fill"),
+                                ("User Manual",     "/documentation",  "bi-book-half"),
+                                ("Privacy Policy",  "/privacy-policy", "bi-shield-lock-fill"),
+                                ("Terms of Service","/terms",          "bi-file-text-fill")
+                            })
+                        };
+                    }
+
+                    @* --- About --- *@
+                    @{ var aboutMenu = menus[0]; dropdownId++; }
+                    <li class="nav-item has-submenu">
+                        <a class="nav-link" href="@aboutMenu.ParentAnchor"
+                           aria-haspopup="true" aria-expanded="false" aria-controls="submenu-@dropdownId">
+                            @aboutMenu.Label<i class="nav-link__caret bi bi-chevron-down" aria-hidden="true"></i>
+                        </a>
+                        <button class="submenu-toggle" type="button" aria-label="Toggle @aboutMenu.Label submenu">
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="submenu" id="submenu-@dropdownId">
+                            @foreach (var (text, url, icon) in aboutMenu.Items)
+                            {
+                                <li><a href="@url"><i class="bi @icon" aria-hidden="true"></i>@text</a></li>
+                            }
+                        </ul>
+                    </li>
+
+                    @* --- Services: built from the live service list --- *@
+                    @{ dropdownId++; }
+                    <li class="nav-item has-submenu">
+                        <a class="nav-link" href="@Anchor("services")"
+                           aria-haspopup="true" aria-expanded="false" aria-controls="submenu-@dropdownId">
+                            Services<i class="nav-link__caret bi bi-chevron-down" aria-hidden="true"></i>
+                        </a>
+                        <button class="submenu-toggle" type="button" aria-label="Toggle Services submenu">
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="submenu submenu--wide" id="submenu-@dropdownId">
+                            @foreach (var service in Model.Services.Take(6))
+                            {
+                                <li>
+                                    <a href="/services/@service.Slug">
+                                        <i class="bi @service.IconClass" aria-hidden="true"></i>@service.Title
+                                    </a>
+                                </li>
+                            }
+                            <li class="submenu__divider" role="separator"></li>
+                            <li>
+                                <a href="@Anchor("services")">
+                                    <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>View All Services
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" href="@Anchor("pricing")">Pricing</a></li>
+
+                    @* --- Projects --- *@
+                    @{ var projectsMenu = menus[1]; dropdownId++; }
+                    <li class="nav-item has-submenu">
+                        <a class="nav-link" href="@projectsMenu.ParentAnchor"
+                           aria-haspopup="true" aria-expanded="false" aria-controls="submenu-@dropdownId">
+                            @projectsMenu.Label<i class="nav-link__caret bi bi-chevron-down" aria-hidden="true"></i>
+                        </a>
+                        <button class="submenu-toggle" type="button" aria-label="Toggle @projectsMenu.Label submenu">
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="submenu" id="submenu-@dropdownId">
+                            @foreach (var (text, url, icon) in projectsMenu.Items)
+                            {
+                                <li><a href="@url"><i class="bi @icon" aria-hidden="true"></i>@text</a></li>
+                            }
+                        </ul>
+                    </li>
+
+                    @* --- Resources --- *@
+                    @{ var resourcesMenu = menus[2]; dropdownId++; }
+                    <li class="nav-item has-submenu">
+                        <a class="nav-link" href="/blog"
+                           aria-haspopup="true" aria-expanded="false" aria-controls="submenu-@dropdownId">
+                            @resourcesMenu.Label<i class="nav-link__caret bi bi-chevron-down" aria-hidden="true"></i>
+                        </a>
+                        <button class="submenu-toggle" type="button" aria-label="Toggle @resourcesMenu.Label submenu">
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="submenu" id="submenu-@dropdownId">
+                            @foreach (var (text, url, icon) in resourcesMenu.Items)
+                            {
+                                <li><a href="@url"><i class="bi @icon" aria-hidden="true"></i>@text</a></li>
+                            }
+                        </ul>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" href="@Anchor("contact")">Contact</a></li>
+                </ul>
+            </nav>
+
+            @* ---------------------------------------------------------- Header actions ---------------------------------------------------------- *@
+            <div class="nav-cta">
+                @if (!string.IsNullOrWhiteSpace(s.PrimaryPhone))
+                {
+                    <a class="btn btn-outline btn-sm nav-cta__phone" href="@ViewHelpers.TelHref(s.PrimaryPhone)">
+                        <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+                        <span>@s.PrimaryPhone</span>
+                    </a>
+                }
+                <a class="btn btn-accent btn-sm" href="@Anchor("contact")">
+                    <i class="bi bi-calculator-fill" aria-hidden="true"></i>
+                    <span>Free Quote</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>

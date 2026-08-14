@@ -1,0 +1,134 @@
+@model PagedResult<MediaAsset>
+@{
+    ViewData["Title"] = "Media Library";
+    var term = ViewData["Query"] as string;
+    var folder = ViewData["Folder"] as string;
+
+    var folders = new[] { "general", "hero", "services", "portfolio", "team",
+                          "testimonials", "blog", "logos", "certifications", "documents", "branding" };
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi bi-folder-fill" style="color: var(--brand-primary);" aria-hidden="true"></i>Media Library</h1>
+        <p>Upload once, reuse anywhere. Copy a file's URL into any image field across the admin panel.</p>
+    </div>
+</div>
+
+<div class="admin-card mb-3">
+    <div class="admin-card__head"><h2><i class="bi bi-cloud-arrow-up-fill me-2" aria-hidden="true"></i>Upload</h2></div>
+
+    <form class="admin-card__body admin-form" method="post" action="/admin/media/upload" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="file">Choose a file</label>
+                <input class="form-control" id="file" name="file" type="file" required
+                       accept=".jpg,.jpeg,.png,.gif,.webp,.svg,.avif,.ico,.mp4,.webm,.pdf,.doc,.docx,.xls,.xlsx" />
+                <span class="form-hint">Maximum 10 MB. Images, video, PDF and Office documents are accepted.</span>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" for="folder">Folder</label>
+                <select class="form-select" id="folder" name="folder">
+                    @foreach (var f in folders)
+                    {
+                        @Html.Raw($"<option value=\"{f}\"{(folder == f ? " selected" : "")}>{f}</option>")
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary btn-block" type="submit">
+                    <i class="bi bi-upload" aria-hidden="true"></i>Upload
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card__head">
+        <form class="d-flex flex-wrap gap-2" method="get" action="/admin/media" role="search">
+            <label class="visually-hidden" for="q">Search files</label>
+            <input class="form-control form-control-sm" id="q" type="search" name="q" value="@term"
+                   placeholder="File name…" style="min-width: 200px;" />
+
+            <label class="visually-hidden" for="folderFilter">Filter by folder</label>
+            <select class="form-select form-select-sm" id="folderFilter" name="folder" data-auto-submit style="min-width: 160px;">
+                <option value="">All folders</option>
+                @foreach (var f in folders)
+                {
+                    @Html.Raw($"<option value=\"{f}\"{(folder == f ? " selected" : "")}>{f}</option>")
+                }
+            </select>
+
+            <button class="btn btn-outline btn-sm" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </form>
+
+        <span style="font-size: .8125rem; color: var(--admin-ink-soft);">
+            @Model.TotalCount.ToString("#,##0") file@(Model.TotalCount == 1 ? "" : "s")
+        </span>
+    </div>
+
+    <div class="admin-card__body">
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-images" aria-hidden="true"></i>
+                No files here yet. Upload one above to get started.
+            </div>
+        }
+        else
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="media-grid">
+                @foreach (var asset in Model.Items)
+                {
+                    <figure class="media-tile m-0">
+                        @if (asset.MediaType == MediaType.Image)
+                        {
+                            <img class="media-tile__preview" src="@asset.Url" alt="@asset.AltText" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="media-tile__preview d-grid" style="place-items: center;">
+                                <i class="bi @(asset.MediaType == MediaType.Video ? "bi-play-btn" : "bi-file-earmark-text")"
+                                   style="font-size: 2rem; color: var(--admin-ink-soft);" aria-hidden="true"></i>
+                            </div>
+                        }
+
+                        <figcaption class="media-tile__meta">
+                            <strong class="d-block text-truncate" title="@asset.FileName">@asset.FileName</strong>
+                            <span class="text-muted">
+                                @asset.Folder · @((asset.SizeInBytes / 1024.0).ToString("#,##0")) KB
+                            </span>
+                        </figcaption>
+
+                        <div class="media-tile__actions">
+                            <button class="icon-btn" type="button" onclick="navigator.clipboard.writeText('@asset.Url'); Admin.toast('URL copied to clipboard.', 'success');"
+                                    title="Copy URL" aria-label="Copy URL for @asset.FileName">
+                                <i class="bi bi-clipboard" aria-hidden="true"></i>
+                            </button>
+                            <a class="icon-btn" href="@asset.Url" target="_blank" rel="noopener noreferrer"
+                               title="Open" aria-label="Open @asset.FileName">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                            <button class="icon-btn icon-btn--danger" type="button"
+                                    data-confirm="Delete this file? Any page still referencing it will show a broken image."
+                                    data-url="/admin/media/delete" data-id="@asset.Id"
+                                    title="Delete" aria-label="Delete @asset.FileName">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </figure>
+                }
+            </div>
+        }
+    </div>
+
+    @await Html.PartialAsync("_Pager", PagerViewModel.From(Model, "/admin/media",
+        new Dictionary<string, string?> { ["q"] = term, ["folder"] = folder }))
+</div>

@@ -1,0 +1,114 @@
+@model Faq
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/faqs">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/faqs/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-question-circle" aria-hidden="true"></i>Question & Answer
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label" for="f-Question">Question<span class="req">*</span></label>
+                <input class="form-control" id="f-Question" name="Question" type="text" value="@Model.Question" required maxlength="400" />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-Answer">Answer<span class="req">*</span></label>
+                <textarea class="form-control" id="f-Answer" name="Answer" rows="12" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8125rem;" required>@Model.Answer</textarea>
+                <span class="form-hint">Plain text or basic HTML. Also published as FAQPage structured data.</span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-Category">Category</label>
+                <input class="form-control" id="f-Category" name="Category" type="text" value="@Model.Category" maxlength="80" />
+                <span class="form-hint">Used for grouping, e.g. 'Pricing'.</span>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" id="f-IsOpenByDefault" name="IsOpenByDefault" type="checkbox" value="true" @(Model.IsOpenByDefault ? "checked" : "") />
+                    <input type="hidden" name="IsOpenByDefault" value="false" />
+                    <label class="form-check-label" for="f-IsOpenByDefault">Expanded by default</label>
+                </div>
+                <span class="form-hint">Only one entry should normally be expanded.</span>
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/faqs">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

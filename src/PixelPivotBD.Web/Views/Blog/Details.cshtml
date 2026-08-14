@@ -1,0 +1,184 @@
+@model BlogPost
+@using PixelPivotBD.Web.Models
+@{
+    var landing = ViewBag.Landing as LandingPageViewModel ?? new LandingPageViewModel();
+    var related = ViewBag.Related as List<BlogPost> ?? new List<BlogPost>();
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var articleUrl = $"{baseUrl}/blog/{Model.Slug}";
+
+    ViewData["Settings"] = landing.Settings;
+    ViewData["SocialLinks"] = landing.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(landing.Settings, landing.SocialLinks, landing.Services);
+    ViewData["Title"] = Model.MetaTitle ?? $"{Model.Title} — {landing.Settings.CompanyName}";
+    ViewData["MetaDescription"] = Model.MetaDescription ?? Model.Summary;
+    ViewData["OgImage"] = Model.CoverImageUrl;
+
+    ViewData["Seo"] = new SeoSetting
+    {
+        MetaTitle = Model.MetaTitle ?? Model.Title,
+        MetaDescription = Model.MetaDescription ?? Model.Summary,
+        MetaKeywords = Model.MetaKeywords ?? Model.Tags,
+        CanonicalUrl = $"/blog/{Model.Slug}",
+        OgType = "article",
+        OgTitle = Model.Title,
+        OgDescription = Model.Summary,
+        OgImageUrl = Model.CoverImageUrl,
+        TwitterTitle = Model.Title,
+        TwitterDescription = Model.Summary,
+        TwitterImageUrl = Model.CoverImageUrl,
+        RobotsDirective = "index, follow"
+    };
+}
+
+@section Head {
+    @{
+        // Serialised rather than string-interpolated: a quotation mark or backslash in a
+        // title or summary would otherwise produce invalid JSON-LD.
+        var articleLd = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["@context"] = "https://schema.org",
+            ["@type"] = "BlogPosting",
+            ["headline"] = Model.Title,
+            ["description"] = Model.Summary,
+            ["image"] = baseUrl + (Model.CoverImageUrl ?? "/images/og-cover.svg"),
+            ["datePublished"] = Model.PublishedOnUtc.ToString("yyyy-MM-dd"),
+            ["dateModified"] = (Model.UpdatedAtUtc ?? Model.PublishedOnUtc).ToString("yyyy-MM-dd"),
+            ["author"] = new Dictionary<string, object?> { ["@type"] = "Person", ["name"] = Model.AuthorName },
+            ["publisher"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "Organization",
+                ["name"] = landing.Settings.CompanyName,
+                ["logo"] = new Dictionary<string, object?>
+                {
+                    ["@type"] = "ImageObject",
+                    ["url"] = baseUrl + (landing.Settings.LogoUrl ?? "/images/logo.svg")
+                }
+            },
+            ["mainEntityOfPage"] = new Dictionary<string, object?> { ["@type"] = "WebPage", ["@id"] = articleUrl },
+            ["wordCount"] = Model.Content?.Split(' ').Length ?? 0,
+            ["articleSection"] = Model.Category,
+            ["keywords"] = Model.Tags
+        }, new System.Text.Json.JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Create(System.Text.Unicode.UnicodeRanges.All)
+        });
+    }
+
+    @Html.Raw($"<script type=\"application/ld+json\">{articleLd}</script>")
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    Model.Title,
+    Model.Summary,
+    Model.Category,
+    new[] { new Breadcrumb("Home", "/"), new Breadcrumb("Blog", "/blog"), new Breadcrumb(Model.Title, null) }))
+
+<section class="section">
+    <div class="container-xxl">
+        <div class="row g-5">
+
+            <div class="col-lg-8">
+                <article data-reveal>
+
+                    <div class="d-flex flex-wrap gap-4 align-items-center mb-4 pb-4"
+                         style="border-bottom: 1px solid var(--ink-200); font-size: var(--text-sm); color: var(--ink-500);">
+                        <span><i class="bi bi-person-circle" aria-hidden="true"></i> @Model.AuthorName</span>
+                        <span>
+                            <i class="bi bi-calendar3" aria-hidden="true"></i>
+                            <time datetime="@Model.PublishedOnUtc.ToString("yyyy-MM-dd")">
+                                @Model.PublishedOnUtc.ToString("dd MMMM yyyy")
+                            </time>
+                        </span>
+                        <span><i class="bi bi-clock" aria-hidden="true"></i> @Model.ReadTimeMinutes min read</span>
+                        <span><i class="bi bi-eye" aria-hidden="true"></i> @Model.ViewCount.ToString("#,##0") views</span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl))
+                    {
+                        <div class="photo-3d mb-5" style="aspect-ratio: 16 / 9;">
+                            <img class="photo-3d__img lazy-fade" src="@Model.CoverImageUrl" alt="@Model.Title"
+                                 loading="eager" decoding="async" width="900" height="506" />
+                        </div>
+                    }
+
+                    <div class="article-body" style="font-size: var(--text-lg); line-height: 1.85; color: var(--ink-700);">
+                        @Html.Raw(Model.Content)
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Tags))
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-5 pt-4" style="border-top: 1px solid var(--ink-200);">
+                            <strong style="font-size: var(--text-sm);">Tags:</strong>
+                            @foreach (var tag in Model.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                <a class="chip" href="/blog?q=@Uri.EscapeDataString(tag.Trim())">@tag.Trim()</a>
+                            }
+                        </div>
+                    }
+
+                    @* ---- Share ---- *@
+                    <div class="d-flex flex-wrap gap-2 align-items-center mt-4">
+                        <strong style="font-size: var(--text-sm);">Share:</strong>
+                        <a class="btn btn-outline btn-sm"
+                           href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(articleUrl)"
+                           target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
+                            <i class="bi bi-facebook" aria-hidden="true"></i>Facebook
+                        </a>
+                        <a class="btn btn-outline btn-sm"
+                           href="https://twitter.com/intent/tweet?url=@Uri.EscapeDataString(articleUrl)&text=@Uri.EscapeDataString(Model.Title)"
+                           target="_blank" rel="noopener noreferrer" aria-label="Share on X">
+                            <i class="bi bi-twitter-x" aria-hidden="true"></i>X
+                        </a>
+                        <a class="btn btn-outline btn-sm"
+                           href="https://www.linkedin.com/sharing/share-offsite/?url=@Uri.EscapeDataString(articleUrl)"
+                           target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">
+                            <i class="bi bi-linkedin" aria-hidden="true"></i>LinkedIn
+                        </a>
+                        <a class="btn btn-outline btn-sm"
+                           href="https://wa.me/?text=@Uri.EscapeDataString(Model.Title + " " + articleUrl)"
+                           target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            @* ---- Sidebar ---- *@
+            <aside class="col-lg-4">
+                <div class="cta-band mb-4" data-reveal="right" style="padding: var(--space-6);">
+                    <h3 style="color: var(--white); font-size: var(--text-lg);">Planning a move?</h3>
+                    <p style="color: rgba(255,255,255,.82); font-size: var(--text-sm);">
+                        Get a fixed, written quote within 24 hours. Free survey, no obligation.
+                    </p>
+                    <a class="btn btn-accent btn-block" href="/#contact">
+                        <i class="bi bi-calculator-fill" aria-hidden="true"></i>Get Free Quote
+                    </a>
+                </div>
+
+                @if (related.Any())
+                {
+                    <div class="card-premium" data-reveal="right" data-reveal-delay="120">
+                        <h3 style="font-size: var(--text-base);">Related Articles</h3>
+
+                        @foreach (var post in related)
+                        {
+                            <a href="/blog/@post.Slug" class="d-flex gap-3 py-3"
+                               style="border-bottom: 1px solid var(--ink-100); color: inherit;">
+                                <img class="lazy-fade" src="@(post.CoverImageUrl ?? "/images/blog/placeholder.svg")"
+                                     alt="" loading="lazy" width="80" height="60"
+                                     style="width: 80px; height: 60px; object-fit: cover; border-radius: var(--radius-sm); flex: 0 0 auto;" />
+                                <div>
+                                    <strong style="font-size: var(--text-sm); display: block; line-height: 1.35;">@post.Title</strong>
+                                    <span style="font-size: var(--text-xs); color: var(--ink-400);">
+                                        @post.PublishedOnUtc.ToString("dd MMM yyyy")
+                                    </span>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </aside>
+        </div>
+    </div>
+</section>

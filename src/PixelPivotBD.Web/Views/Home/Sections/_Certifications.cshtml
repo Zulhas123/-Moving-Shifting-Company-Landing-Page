@@ -1,0 +1,67 @@
+@model LandingPageViewModel
+@{
+    var certifications = Model.Certifications.Where(c => c.Kind == "Certification").ToList();
+    var awards = Model.Certifications.Where(c => c.Kind == "Award").ToList();
+}
+
+@if (Model.Certifications.Any())
+{
+    <section class="section section--gradient" id="certifications">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Certifications &amp; Awards</span>
+                <h2 class="section-title">Independently Audited, <span class="text-gradient">Publicly Recognised</span></h2>
+                <p class="section-subtitle">
+                    Our standards are not self-declared. They are certified by third-party auditors and recognised by industry bodies.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (item, index) in Model.Certifications.Select((c, i) => (c, i)))
+                {
+                    <div class="col-sm-6 col-lg-4 col-xl">
+                        <div class="card-premium h-100 text-center tilt-3d" data-tilt data-tilt-max="8"
+                             data-reveal="zoom" data-reveal-delay="@(index * 80)">
+
+                            <span class="tilt-3d__gloss" aria-hidden="true"></span>
+
+                            <div class="tilt-3d__layer">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img class="lazy-fade mx-auto mb-3" src="@item.ImageUrl" alt="@item.Title"
+                                         loading="lazy" decoding="async" height="72"
+                                         style="height: 72px; width: auto;" />
+                                }
+                                else
+                                {
+                                    <span class="icon-badge mx-auto" aria-hidden="true">
+                                        <i class="bi @(item.Kind == "Award" ? "bi-trophy-fill" : "bi-patch-check-fill")"></i>
+                                    </span>
+                                }
+
+                                <span class="chip @(item.Kind == "Award" ? "chip--accent" : "") mb-2">@item.Kind</span>
+
+                                <h3 style="font-size: var(--text-base);">@item.Title</h3>
+
+                                <p style="font-size: var(--text-sm); color: var(--ink-500); margin-bottom: .5rem;">
+                                    @item.Description
+                                </p>
+
+                                <span style="font-size: var(--text-xs); color: var(--ink-400);">
+                                    @item.IssuedBy@(item.IssuedYear.HasValue ? $" · {item.IssuedYear}" : "")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <p class="text-center mt-4 mb-0" data-reveal style="font-size: var(--text-sm); color: var(--ink-500);">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                @certifications.Count certification@(certifications.Count == 1 ? "" : "s") ·
+                @awards.Count industry award@(awards.Count == 1 ? "" : "s") · Full documentation available on request
+            </p>
+        </div>
+    </section>
+}

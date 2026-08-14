@@ -1,0 +1,44 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+}
+
+<section class="section" id="cta-mid" style="padding-block: var(--space-7);">
+    <div class="container-xxl">
+        <div class="cta-band" data-reveal="zoom">
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-7">
+                    <span class="chip chip--accent mb-3">
+                        <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>Free On-Site Survey
+                    </span>
+
+                    <h2 style="color: var(--white); font-size: var(--text-3xl);">
+                        Get a Fixed, Written Quote Within 24 Hours
+                    </h2>
+
+                    <p style="color: rgba(255,255,255,.82); margin-bottom: 0; max-width: 620px;">
+                        No obligation, no deposit, no pressure. A surveyor visits, measures your inventory
+                        and hands you a price that will not change on moving day.
+                    </p>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="d-flex flex-wrap gap-3 justify-content-lg-end">
+                        <a class="btn btn-accent btn-lg btn-pulse" href="#contact">
+                            <i class="bi bi-clipboard2-check-fill" aria-hidden="true"></i>Book Free Survey
+                        </a>
+
+                        @if (!string.IsNullOrWhiteSpace(s.PrimaryPhone))
+                        {
+                            <a class="btn btn-ghost-light btn-lg" href="@ViewHelpers.TelHref(s.PrimaryPhone)">
+                                <i class="bi bi-telephone-fill" aria-hidden="true"></i>@s.PrimaryPhone
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

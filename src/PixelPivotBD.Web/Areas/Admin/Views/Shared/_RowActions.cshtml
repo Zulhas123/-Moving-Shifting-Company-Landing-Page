@@ -1,0 +1,17 @@
+@model PixelPivotBD.Domain.Common.BaseEntity
+@{
+    var route = ViewData["RouteName"] as string ?? ViewContext.RouteData.Values["controller"]?.ToString()?.ToLowerInvariant();
+}
+
+<div class="d-flex gap-1 justify-content-end">
+    <a class="icon-btn" href="/admin/@route/edit/@Model.Id" title="Edit" aria-label="Edit item @Model.Id">
+        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+    </a>
+
+    <button class="icon-btn icon-btn--danger" type="button"
+            data-confirm="Delete this item? It will be hidden from the site and can be restored only from the database."
+            data-url="/admin/@route/delete" data-id="@Model.Id"
+            title="Delete" aria-label="Delete item @Model.Id">
+        <i class="bi bi-trash3" aria-hidden="true"></i>
+    </button>
+</div>

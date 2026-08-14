@@ -1,0 +1,165 @@
+@model PagedResult<Lead>
+@{
+    ViewData["Title"] = "Leads & Enquiries";
+    var query = ViewData["Query"] as LeadQueryDto ?? new LeadQueryDto();
+
+    string PillClass(LeadStatus s) => "pill pill--" + s.ToString().ToLowerInvariant();
+
+    var exportQuery = $"?term={Uri.EscapeDataString(query.Term ?? "")}" +
+                      (query.Status.HasValue ? $"&status={query.Status}" : "") +
+                      (query.Source.HasValue ? $"&source={query.Source}" : "");
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi bi-inbox-fill" style="color: var(--brand-primary);" aria-hidden="true"></i>Leads &amp; Enquiries</h1>
+        <p>Every quote request, callback and contact-form submission, in one inbox.</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/leads/export@exportQuery">
+        <i class="bi bi-download" aria-hidden="true"></i>Export CSV
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card__head">
+        <form class="row g-2 flex-grow-1" method="get" action="/admin/leads">
+            <div class="col-sm-4 col-lg-3">
+                <label class="visually-hidden" for="term">Search</label>
+                <input class="form-control form-control-sm" id="term" type="search" name="term"
+                       value="@query.Term" placeholder="Name, email, phone, message…" />
+            </div>
+
+            <div class="col-6 col-sm-3 col-lg-2">
+                <label class="visually-hidden" for="status">Status</label>
+                <select class="form-select form-select-sm" id="status" name="status" data-auto-submit>
+                    <option value="">All statuses</option>
+                    @foreach (var s in Enum.GetValues<LeadStatus>())
+                    {
+                        @Html.Raw($"<option value=\"{(int)s}\"{(query.Status == s ? " selected" : "")}>{s}</option>")
+                    }
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-3 col-lg-2">
+                <label class="visually-hidden" for="source">Source</label>
+                <select class="form-select form-select-sm" id="source" name="source" data-auto-submit>
+                    <option value="">All sources</option>
+                    @foreach (var s in Enum.GetValues<LeadSource>())
+                    {
+                        @Html.Raw($"<option value=\"{(int)s}\"{(query.Source == s ? " selected" : "")}>{s}</option>")
+                    }
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-3 col-lg-2">
+                <label class="visually-hidden" for="isRead">Read state</label>
+                <select class="form-select form-select-sm" id="isRead" name="isRead" data-auto-submit>
+                    <option value="">Read &amp; unread</option>
+                    @Html.Raw($"<option value=\"false\"{(query.IsRead == false ? " selected" : "")}>Unread only</option>")
+                    @Html.Raw($"<option value=\"true\"{(query.IsRead == true ? " selected" : "")}>Read only</option>")
+                </select>
+            </div>
+
+            <div class="col-auto d-flex gap-2">
+                <button class="btn btn-outline btn-sm" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i>Filter</button>
+                <a class="btn btn-outline btn-sm" href="/admin/leads"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+            </div>
+        </form>
+
+        <span style="font-size: .8125rem; color: var(--admin-ink-soft); white-space: nowrap;">
+            @Model.TotalCount.ToString("#,##0") lead@(Model.TotalCount == 1 ? "" : "s")
+        </span>
+    </div>
+
+    <div class="admin-card__body admin-card__body--flush table-scroll">
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+                No leads match these filters.
+            </div>
+        }
+        else
+        {
+            @Html.AntiForgeryToken()
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th><th>Contact</th><th>Requirement</th>
+                        <th style="width: 140px;">Source</th><th style="width: 130px;">Status</th>
+                        <th style="width: 130px;">Received</th><th style="width: 100px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lead in Model.Items)
+                    {
+                        <tr class="@(lead.IsRead ? "" : "is-unread")">
+                            <td>
+                                <strong>@lead.FullName</strong>
+                                @if (!lead.IsRead)
+                                {
+                                    <span class="pill pill--new ms-1">New</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(lead.Subject))
+                                {
+                                    <br />
+                                    <span class="text-muted" style="font-size: .75rem;">@lead.Subject</span>
+                                }
+                            </td>
+
+                            <td style="font-size: .8125rem;">
+                                <a href="mailto:@lead.Email">@lead.Email</a><br />
+                                <a href="tel:@lead.Phone">@lead.Phone</a>
+                            </td>
+
+                            <td style="font-size: .8125rem;">
+                                @(lead.ServiceInterest ?? "—")
+                                @if (!string.IsNullOrWhiteSpace(lead.MovingFrom) || !string.IsNullOrWhiteSpace(lead.MovingTo))
+                                {
+                                    <br />
+                                    <span class="text-muted" style="font-size: .75rem;">
+                                        @lead.MovingFrom → @lead.MovingTo
+                                    </span>
+                                }
+                            </td>
+
+                            <td><span class="pill pill--off">@lead.Source</span></td>
+                            <td><span class="@PillClass(lead.Status)">@lead.Status</span></td>
+
+                            <td style="font-size: .8125rem; color: var(--admin-ink-soft);"
+                                title="@lead.CreatedAtUtc.ToString("dd MMM yyyy HH:mm") UTC">
+                                @ViewHelpers.TimeAgo(lead.CreatedAtUtc)
+                            </td>
+
+                            <td>
+                                <div class="d-flex gap-1 justify-content-end">
+                                    <a class="icon-btn" href="/admin/leads/details/@lead.Id"
+                                       title="Open" aria-label="Open lead @lead.Id">
+                                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                    <button class="icon-btn icon-btn--danger" type="button"
+                                            data-confirm="Delete this lead permanently from the inbox?"
+                                            data-url="/admin/leads/delete" data-id="@lead.Id"
+                                            title="Delete" aria-label="Delete lead @lead.Id">
+                                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    @await Html.PartialAsync("_Pager", PagerViewModel.From(Model, "/admin/leads",
+        new Dictionary<string, string?>
+        {
+            ["term"] = query.Term,
+            ["status"] = query.Status?.ToString(),
+            ["source"] = query.Source?.ToString(),
+            ["isRead"] = query.IsRead?.ToString()
+        }))
+</div>

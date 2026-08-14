@@ -1,0 +1,863 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+
+    ViewData["Settings"] = s;
+    ViewData["SocialLinks"] = Model.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(s, Model.SocialLinks, Model.Services);
+    ViewData["Title"] = $"User Manual — {s.CompanyName}";
+    ViewData["MetaDescription"] = $"Complete A-to-Z operating manual for the {s.CompanyName} landing page and administration panel.";
+    ViewData["Seo"] = new SeoSetting { CanonicalUrl = "/documentation", RobotsDirective = "index, follow" };
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/css/docs.css" asp-append-version="true" />
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    "User Manual & Operating Guide",
+    "Everything from first sign-in to publishing content, managing leads and going live. Written for non-technical operators.",
+    "Documentation"))
+
+<section class="section">
+    <div class="container-xxl">
+        <div class="docs-layout">
+
+            @* ------------------------------------------------ Table of contents ------------------------------------------------ *@
+            <nav class="docs-toc" id="docsToc" aria-label="Documentation contents">
+                <div class="docs-toc__title">On this page</div>
+
+                <div class="docs-toc__group">Getting Started</div>
+                <a href="#overview">1. What This Application Is</a>
+                <a href="#quick-start">2. Quick Start in 5 Minutes</a>
+                <a href="#signing-in">3. Signing In &amp; Security</a>
+                <a href="#admin-tour">4. Admin Panel Tour</a>
+
+                <div class="docs-toc__group">Daily Operations</div>
+                <a href="#leads">5. Managing Leads</a>
+                <a href="#subscribers">6. Newsletter Subscribers</a>
+                <a href="#dashboard">7. Reading the Dashboard</a>
+
+                <div class="docs-toc__group">Managing Content</div>
+                <a href="#content-basics">8. How Every Content Screen Works</a>
+                <a href="#hero">9. Hero Banners</a>
+                <a href="#services">10. Services</a>
+                <a href="#pricing">11. Pricing Plans</a>
+                <a href="#portfolio">12. Portfolio &amp; Before/After</a>
+                <a href="#social-proof">13. Testimonials, Team, Clients</a>
+                <a href="#blog">14. Blog Posts</a>
+                <a href="#media">15. Media Library</a>
+
+                <div class="docs-toc__group">Configuration</div>
+                <a href="#settings">16. Site Settings &amp; Branding</a>
+                <a href="#seo">17. SEO &amp; Social Sharing</a>
+                <a href="#marketing">18. Marketing &amp; Conversion Tools</a>
+                <a href="#animations">19. 3D Effects &amp; Animation</a>
+
+                <div class="docs-toc__group">Reference</div>
+                <a href="#features">20. Complete Feature List</a>
+                <a href="#accessibility">21. Accessibility &amp; Performance</a>
+                <a href="#troubleshooting">22. Troubleshooting</a>
+                <a href="#faq-admin">23. Administrator FAQ</a>
+            </nav>
+
+            @* ------------------------------------------------ Body ------------------------------------------------ *@
+            <article class="docs-body">
+
+                <div class="callout callout--info">
+                    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                    <div>
+                        <p><strong>Who this manual is for.</strong> Sections 1–19 are written for the person who runs
+                        the website day to day and assume no technical background. Section 22 onwards is useful if
+                        something goes wrong. Developers should read <code>README.md</code> in the project root for
+                        build, database and deployment instructions.</p>
+                    </div>
+                </div>
+
+                @* ============================================================ 1 *@
+                <section class="docs-section" id="overview">
+                    <h2><i class="bi bi-compass" aria-hidden="true"></i>1. What This Application Is</h2>
+
+                    <p>@s.CompanyName is a complete, database-driven marketing website with a built-in
+                    administration panel. It has two halves:</p>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <i class="bi bi-globe2" aria-hidden="true"></i>
+                            <strong>The public landing page</strong>
+                            <span>What customers see at <code>/</code>. Seventeen sections designed to turn visitors into enquiries.</span>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                            <strong>The admin panel</strong>
+                            <span>A password-protected control room at <code>/admin</code> where you edit every word and image.</span>
+                        </div>
+                    </div>
+
+                    <p><strong>Nothing on the public site is hard-coded.</strong> Every headline, price, photograph,
+                    phone number, colour and social link is stored in the database and editable from the admin panel.
+                    You never need a developer to change content, and the same application can be re-branded for a
+                    completely different industry — healthcare, education, construction, real estate, law, finance,
+                    travel, e-commerce, restaurants, technology or manufacturing — without touching a line of code.</p>
+
+                    <h3>The three URLs you need</h3>
+                    <table class="docs-table">
+                        <thead><tr><th>Address</th><th>What it is</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>/</code></td><td>The public landing page your customers visit.</td></tr>
+                            <tr><td><code>/admin</code></td><td>The administration panel. Requires sign-in.</td></tr>
+                            <tr><td><code>/documentation</code></td><td>This manual. Bookmark it.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                @* ============================================================ 2 *@
+                <section class="docs-section" id="quick-start">
+                    <h2><i class="bi bi-rocket-takeoff-fill" aria-hidden="true"></i>2. Quick Start in 5 Minutes</h2>
+
+                    <p>If you have just been handed a freshly installed site, do these six things in order and you
+                    will have a live, correctly branded website.</p>
+
+                    <ol class="docs-steps">
+                        <li><strong>Sign in.</strong> Go to <code>/admin</code>, enter the administrator email and
+                        password you were given, and change the password immediately (see section 3).</li>
+
+                        <li><strong>Set your business details.</strong> Open <em>Site Settings</em> and fill in the
+                        company name, tagline, phone numbers, WhatsApp number, email addresses and street address.
+                        These feed the header, footer, contact section, floating buttons and search-engine data all at once.</li>
+
+                        <li><strong>Set your brand colours and logo.</strong> Still in <em>Site Settings</em>, choose
+                        your primary, secondary and accent colours, and upload your logo. The entire site re-themes instantly.</li>
+
+                        <li><strong>Replace the hero banners.</strong> Open <em>Hero Banners</em> and rewrite the
+                        headlines and upload your own photographs. This is the first thing every visitor sees.</li>
+
+                        <li><strong>Rewrite the services and pricing.</strong> Open <em>Services</em> and
+                        <em>Pricing Plans</em> and replace the demonstration content with your real offering.</li>
+
+                        <li><strong>Check the contact form.</strong> Open the public site, submit a test enquiry, then
+                        confirm it appears under <em>Leads &amp; Enquiries</em> in the admin panel. Delete the test lead afterwards.</li>
+                    </ol>
+
+                    <div class="callout callout--tip">
+                        <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
+                        <div><p>Work through the remaining content screens in the sidebar order. Anything you have not
+                        got around to still displays sensible demonstration content, so the site never looks broken
+                        while you are part-way through.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 3 *@
+                <section class="docs-section" id="signing-in">
+                    <h2><i class="bi bi-key-fill" aria-hidden="true"></i>3. Signing In &amp; Security</h2>
+
+                    <h3>Signing in</h3>
+                    <ol class="docs-steps">
+                        <li>Go to <code>/admin</code>. If you are not signed in you are sent to the sign-in screen automatically.</li>
+                        <li>Enter your email address and password. Tick <em>Keep me signed in</em> only on a device that is yours alone.</li>
+                        <li>You land on the Dashboard.</li>
+                    </ol>
+
+                    <h3>Changing your password</h3>
+                    <p>Click your name in the top-right corner and choose <em>Change Password</em>. Passwords must be
+                    at least 8 characters and contain an upper-case letter, a lower-case letter, a digit and a symbol.</p>
+
+                    <div class="callout callout--danger">
+                        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+                        <div><p><strong>Change the seeded password before the site goes public.</strong> A new
+                        installation ships with a well-known default administrator password. Anyone who knows it can
+                        edit your entire website until you change it.</p></div>
+                    </div>
+
+                    <h3>Roles</h3>
+                    <table class="docs-table">
+                        <thead><tr><th>Role</th><th>Can do</th><th>Cannot do</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Administrator</strong></td>
+                                <td>Everything, including Site Settings and the Error Log.</td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Editor</strong></td>
+                                <td>All content screens, leads, subscribers, media and SEO.</td>
+                                <td>Site Settings and the Error Log.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Built-in protections</h3>
+                    <ul>
+                        <li>Accounts lock for 15 minutes after five failed sign-in attempts.</li>
+                        <li>Sessions expire after 8 hours of inactivity.</li>
+                        <li>Every form is protected against cross-site request forgery.</li>
+                        <li>Public forms carry an invisible spam trap and reject repeat submissions from the same email inside two minutes.</li>
+                        <li>Uploads are restricted by file type and capped at 10 MB.</li>
+                    </ul>
+                </section>
+
+                @* ============================================================ 4 *@
+                <section class="docs-section" id="admin-tour">
+                    <h2><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>4. Admin Panel Tour</h2>
+
+                    <p>The admin panel has a fixed sidebar on the left, grouped into four areas.</p>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Group</th><th>Contains</th><th>Use it to</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Overview</strong></td><td>Dashboard, Leads, Subscribers</td><td>Run the business day to day.</td></tr>
+                            <tr><td><strong>Page Content</strong></td><td>Hero, Services, Why Choose Us, Features, Process, Statistics, Trust Badges, Pricing, Portfolio, Testimonials, Team, FAQs, Clients, Certifications, Blog</td><td>Edit what appears on the landing page.</td></tr>
+                            <tr><td><strong>Business Info</strong></td><td>Business Hours, Social Links, Media Library</td><td>Keep contact details and assets current.</td></tr>
+                            <tr><td><strong>System</strong></td><td>SEO Settings, Site Settings, Error Log</td><td>Configure the site and diagnose problems.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>The top bar carries a <em>View Site</em> button (opens the public page in a new tab), a bell
+                    showing how many unread enquiries are waiting, and your account menu.</p>
+
+                    <div class="callout callout--info">
+                        <i class="bi bi-phone-fill" aria-hidden="true"></i>
+                        <div><p>On a phone or tablet the sidebar is hidden. Tap the ☰ button at the top-left to open it.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 5 *@
+                <section class="docs-section" id="leads">
+                    <h2><i class="bi bi-inbox-fill" aria-hidden="true"></i>5. Managing Leads</h2>
+
+                    <p>Every enquiry from every form on the site — the main contact form, the exit-intent offer, quote
+                    requests and callback requests — arrives in one inbox at <em>Leads &amp; Enquiries</em>.
+                    Unread enquiries are highlighted in amber and counted on the bell in the top bar.</p>
+
+                    <h3>Working an enquiry</h3>
+                    <ol class="docs-steps">
+                        <li>Click the arrow at the end of the row to open the enquiry. Opening it marks it read.</li>
+                        <li>Read the details: contact information, which service they want, the addresses they are
+                        moving between, their preferred date and budget.</li>
+                        <li>Use <em>Quick Actions</em> to call, email or open WhatsApp with one click.</li>
+                        <li>Set the <em>Pipeline Stage</em> and write internal notes, then press <em>Save</em>.</li>
+                    </ol>
+
+                    <h3>Pipeline stages</h3>
+                    <table class="docs-table">
+                        <thead><tr><th>Stage</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>New</strong></td><td>Just arrived. Nobody has contacted them yet.</td></tr>
+                            <tr><td><strong>Contacted</strong></td><td>You have spoken to them at least once.</td></tr>
+                            <tr><td><strong>Qualified</strong></td><td>They are a genuine prospect with a real requirement.</td></tr>
+                            <tr><td><strong>Quoted</strong></td><td>A price has been issued and you are awaiting a decision.</td></tr>
+                            <tr><td><strong>Won</strong></td><td>They booked. This figure drives the dashboard.</td></tr>
+                            <tr><td><strong>Lost</strong></td><td>They went elsewhere or cancelled.</td></tr>
+                            <tr><td><strong>Spam</strong></td><td>Not a real enquiry.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Filtering and exporting</h3>
+                    <p>The filter bar narrows the list by search term, stage, source and read state. The
+                    <em>Export CSV</em> button downloads whatever the current filter shows, so you can export
+                    "everything won this month" rather than the whole database. The file opens directly in Excel.</p>
+
+                    <div class="callout callout--tip">
+                        <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
+                        <div><p>Each enquiry records which page the visitor was on and which site referred them.
+                        Compare that against the dashboard's <em>Leads by Source</em> chart to see which marketing
+                        channel actually pays for itself.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 6 *@
+                <section class="docs-section" id="subscribers">
+                    <h2><i class="bi bi-envelope-heart-fill" aria-hidden="true"></i>6. Newsletter Subscribers</h2>
+
+                    <p><em>Subscribers</em> lists everyone who signed up through the footer form or the exit-intent
+                    popup, with the date and the section they signed up from. Search by name or email, remove anyone
+                    who asks to be deleted, and use <em>Export CSV</em> to feed the list into Mailchimp, Brevo or any
+                    other mailing platform.</p>
+
+                    <div class="callout callout--warning">
+                        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                        <div><p>When somebody asks to be removed, delete them promptly. Most privacy regimes require
+                        it, and your privacy policy at <code>/privacy-policy</code> already promises it.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 7 *@
+                <section class="docs-section" id="dashboard">
+                    <h2><i class="bi bi-speedometer2" aria-hidden="true"></i>7. Reading the Dashboard</h2>
+
+                    <p>The Dashboard is the first screen after sign-in and answers "how is the website doing?".</p>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Panel</th><th>What it tells you</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Six KPI tiles</strong></td><td>Total leads, new leads awaiting contact, leads this month, page views, unique visitors today and conversion rate.</td></tr>
+                            <tr><td><strong>Leads — Last 30 Days</strong></td><td>Daily enquiry volume. Look for the effect of campaigns and price changes.</td></tr>
+                            <tr><td><strong>Page Views — Last 30 Days</strong></td><td>Daily traffic. If traffic rises but leads do not, the problem is on the page, not in your marketing.</td></tr>
+                            <tr><td><strong>Leads by Source</strong></td><td>Which form produced each enquiry.</td></tr>
+                            <tr><td><strong>Leads by Status</strong></td><td>Your pipeline at a glance.</td></tr>
+                            <tr><td><strong>Top Pages</strong></td><td>Which URLs visitors actually open.</td></tr>
+                            <tr><td><strong>Devices</strong></td><td>Desktop versus mobile versus tablet.</td></tr>
+                            <tr><td><strong>Content Summary</strong></td><td>How many services, projects, reviews and posts are published.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Conversion rate</strong> is leads divided by page views. Anything above 2% is healthy
+                    for a service business. If it drops, look first at the hero headline and the pricing section.</p>
+
+                    <div class="callout callout--info">
+                        <i class="bi bi-graph-up" aria-hidden="true"></i>
+                        <div><p>These figures come from the site's own visit tracking, not from Google Analytics, so
+                        they work even when a visitor blocks third-party scripts. Admin pages, static files and known
+                        crawlers are excluded so the numbers reflect real people.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 8 *@
+                <section class="docs-section" id="content-basics">
+                    <h2><i class="bi bi-pencil-square" aria-hidden="true"></i>8. How Every Content Screen Works</h2>
+
+                    <p>Every screen under <em>Page Content</em> behaves identically. Learn it once and you can operate
+                    all fifteen.</p>
+
+                    <h3>The list screen</h3>
+                    <ul>
+                        <li><strong>Search box</strong> — filters the list.</li>
+                        <li><strong>Drag handle</strong> (⣿ at the left of each row) — drag a row up or down to change
+                        the order items appear on the public page. The new order saves automatically.</li>
+                        <li><strong>Visibility switch</strong> — turns an item off without deleting it. Hidden items
+                        disappear from the public site instantly and can be switched back on any time.</li>
+                        <li><strong>Pencil</strong> — edit the item.</li>
+                        <li><strong>Bin</strong> — delete the item, after a confirmation prompt.</li>
+                        <li><strong>Add New</strong> — create a new item.</li>
+                    </ul>
+
+                    <h3>The edit form</h3>
+                    <p>Fields are grouped into labelled sections, each with a short explanation underneath. On the
+                    right-hand side, a panel that follows you down the page holds:</p>
+                    <ul>
+                        <li><strong>Display Order</strong> — lower numbers appear first. Leave it at 0 and the item is added to the end.</li>
+                        <li><strong>Visible on the website</strong> — the same switch as on the list.</li>
+                        <li><strong>Save Changes</strong> — writes the change; it is live on the public site immediately.</li>
+                    </ul>
+
+                    <h3>Image fields</h3>
+                    <p>Every image field shows a live preview beside it. You can either paste a URL, or press
+                    <em>Upload</em> to pick a file from your computer — the file is stored in the Media Library and
+                    the field is filled in for you automatically.</p>
+
+                    <h3>Icon fields</h3>
+                    <p>Icons use <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap
+                    Icons</a>. Find the icon you want on that site, copy its name (for example
+                    <code>bi-truck</code>) and paste it in. The preview beside the field updates as you type.</p>
+
+                    <div class="callout callout--tip">
+                        <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
+                        <div><p>If you navigate away with unsaved changes the browser warns you first, so a
+                        mis-click never costs you work.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 9 *@
+                <section class="docs-section" id="hero">
+                    <h2><i class="bi bi-images" aria-hidden="true"></i>9. Hero Banners</h2>
+
+                    <p>The hero is the full-height panel at the very top of the page. Add more than one banner and
+                    they cross-fade automatically every seven seconds, pausing while a visitor hovers over them.</p>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Field</th><th>Purpose</th></tr></thead>
+                        <tbody>
+                            <tr><td>Eyebrow Label</td><td>Small tag above the headline, e.g. "Trusted since 2013".</td></tr>
+                            <tr><td>Headline</td><td>The largest text on the page. Keep it under about 60 characters.</td></tr>
+                            <tr><td>Highlighted Words</td><td>Words <em>inside</em> the headline that get the gold gradient. Must match the headline exactly.</td></tr>
+                            <tr><td>Sub-headline</td><td>One or two supporting sentences.</td></tr>
+                            <tr><td>Background Image</td><td>Full-bleed photo behind the text. 1920×1080 or larger.</td></tr>
+                            <tr><td>Foreground / 3D Image</td><td>The floating image on the right that tilts as the mouse moves.</td></tr>
+                            <tr><td>Background Video URL</td><td>Optional MP4. When set it replaces the background image.</td></tr>
+                            <tr><td>Primary / Secondary CTA</td><td>The two buttons. Use <code>#contact</code> to scroll to the form, or <code>tel:+8801…</code> to dial.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout--warning">
+                        <i class="bi bi-speedometer" aria-hidden="true"></i>
+                        <div><p>The hero background is the single biggest influence on how fast your page feels.
+                        Compress images to under 300 KB before uploading. Background videos should be under 5 MB.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 10 *@
+                <section class="docs-section" id="services">
+                    <h2><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>10. Services</h2>
+
+                    <p>Each service becomes a card in the Services section and gets its own page at
+                    <code>/services/your-slug</code>.</p>
+
+                    <ul>
+                        <li><strong>URL Slug</strong> is generated from the title automatically as you type. Once a
+                        service is published, changing the slug breaks any existing links to it.</li>
+                        <li><strong>Short Description</strong> appears on the card — keep it under 160 characters.</li>
+                        <li><strong>Full Description</strong> appears on the detail page and accepts basic HTML.</li>
+                        <li><strong>Highlight Bullets</strong> — put one bullet on each line. The first four show on the card; all of them show on the detail page.</li>
+                        <li><strong>Mark as most requested</strong> adds a gold "Most Requested" badge.</li>
+                    </ul>
+
+                    <p>Services also populate the "Service Required" dropdown on the contact form and the services
+                    column in the footer, so adding one updates the whole site.</p>
+                </section>
+
+                @* ============================================================ 11 *@
+                <section class="docs-section" id="pricing">
+                    <h2><i class="bi bi-tags-fill" aria-hidden="true"></i>11. Pricing Plans</h2>
+
+                    <p>Three plans is the sweet spot: most people choose the middle one, which is why the
+                    <em>Highlight this plan</em> switch exists.</p>
+
+                    <h3>Writing the feature list</h3>
+                    <p>Put one feature on each line. To show a feature as <em>not</em> included, start the line with a
+                    hyphen:</p>
+<pre><code>Up to 3 room inventory
+Premium 5-ply packing
+Full transit insurance
+-Storage included
+-Dedicated move manager</code></pre>
+                    <p>The first three render with a green tick, the last two with a grey cross.</p>
+
+                    <h3>Showing a discount</h3>
+                    <p>Fill in <em>Was Price</em> with the higher original figure. It renders struck through beside
+                    the current price. Leave it empty when there is no discount.</p>
+                </section>
+
+                @* ============================================================ 12 *@
+                <section class="docs-section" id="portfolio">
+                    <h2><i class="bi bi-briefcase-fill" aria-hidden="true"></i>12. Portfolio &amp; Before/After</h2>
+
+                    <p>Each project becomes a card in the filterable gallery and gets a case-study page at
+                    <code>/portfolio/your-slug</code>.</p>
+
+                    <p>The <strong>Category</strong> field drives the filter buttons above the gallery. Type the same
+                    category on several projects and one button appears for the group — you never configure the
+                    filters separately.</p>
+
+                    <h3>The before/after slider</h3>
+                    <p>Fill in <strong>both</strong> the Before Image and the After Image and the project
+                    automatically gains a drag-to-compare slider, and a "Before &amp; After" section appears on the
+                    landing page. Fill in only one and the slider does not appear.</p>
+
+                    <div class="callout callout--tip">
+                        <i class="bi bi-camera-fill" aria-hidden="true"></i>
+                        <div><p>Shoot both photographs from the same position with the same lens. The comparison
+                        only reads convincingly when the framing matches.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 13 *@
+                <section class="docs-section" id="social-proof">
+                    <h2><i class="bi bi-people-fill" aria-hidden="true"></i>13. Testimonials, Team &amp; Clients</h2>
+
+                    <h3>Testimonials</h3>
+                    <p>Reviews appear in a carousel and are <em>also</em> published as machine-readable review data,
+                    which is what produces gold stars beside your listing in Google results. The average of all
+                    ratings is shown in the hero and in the section heading, and is recalculated automatically.</p>
+                    <p>Publish reviews as the customer wrote them. Over-polished testimonials read as fake and cost
+                    you more conversions than a slightly awkward genuine one.</p>
+
+                    <h3>Team members</h3>
+                    <p>Each person becomes a card that flips in 3D on hover to reveal their biography and social
+                    links. Square photographs at 400×400 or larger work best. If no photograph is set, the card shows
+                    the person's initials rather than a broken image.</p>
+
+                    <h3>Client logos</h3>
+                    <p>Logos scroll continuously in a strip and pause when a visitor hovers over them. They render
+                    grey by default and become full colour on hover. Transparent PNG or SVG gives the cleanest result.</p>
+
+                    <h3>Certifications &amp; awards</h3>
+                    <p>Set the <em>Type</em> field to either <em>Certification</em> or <em>Award</em>; the label on
+                    the card and the summary count underneath the section update accordingly.</p>
+                </section>
+
+                @* ============================================================ 14 *@
+                <section class="docs-section" id="blog">
+                    <h2><i class="bi bi-newspaper" aria-hidden="true"></i>14. Blog Posts</h2>
+
+                    <p>Posts appear at <code>/blog</code>, individually at <code>/blog/your-slug</code>, and the three
+                    newest also appear on the landing page. Regular publishing is the cheapest way to grow
+                    search traffic.</p>
+
+                    <h3>Writing content</h3>
+                    <p>The Content field accepts HTML. You only need a handful of tags:</p>
+<pre><code>&lt;h2&gt;A section heading&lt;/h2&gt;
+&lt;p&gt;A paragraph of text.&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;A bullet point&lt;/li&gt;&lt;/ul&gt;
+&lt;strong&gt;Bold text&lt;/strong&gt; and &lt;em&gt;italic text&lt;/em&gt;
+&lt;a href="/services/home-shifting"&gt;A link&lt;/a&gt;</code></pre>
+
+                    <h3>Scheduling</h3>
+                    <p>Set the <em>Publish Date</em> to a future date and the post stays hidden from the blog index
+                    until that date arrives.</p>
+
+                    <h3>Per-post SEO</h3>
+                    <p>The SEO Overrides section lets you set a different title and description for search engines
+                    than the ones shown on the page. Leave them empty and the post title and summary are used.</p>
+
+                    <div class="callout callout--info">
+                        <i class="bi bi-share-fill" aria-hidden="true"></i>
+                        <div><p>Always set a Cover Image. It is the picture that appears when someone shares the
+                        article on Facebook, LinkedIn or WhatsApp. 1200×675 is the right size.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 15 *@
+                <section class="docs-section" id="media">
+                    <h2><i class="bi bi-folder-fill" aria-hidden="true"></i>15. Media Library</h2>
+
+                    <p>The Media Library is a shared store for every file used on the site. Upload once and reuse the
+                    same file anywhere.</p>
+
+                    <ol class="docs-steps">
+                        <li>Choose a file and pick a folder (hero, services, portfolio, team, blog and so on).</li>
+                        <li>Press <em>Upload</em>. The file appears in the grid below.</li>
+                        <li>Hover the file and press the clipboard button to copy its address.</li>
+                        <li>Paste that address into any image field on any content screen.</li>
+                    </ol>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+                        <tbody>
+                            <tr><td>Maximum file size</td><td>10 MB</td></tr>
+                            <tr><td>Images</td><td>JPG, PNG, GIF, WebP, SVG, AVIF, ICO</td></tr>
+                            <tr><td>Video</td><td>MP4, WebM</td></tr>
+                            <tr><td>Documents</td><td>PDF, DOC, DOCX, XLS, XLSX</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout--warning">
+                        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                        <div><p>Deleting a file does not update the pages that use it — those images become broken.
+                        Search the content screens for the file's address before deleting anything you did not upload
+                        yourself.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 16 *@
+                <section class="docs-section" id="settings">
+                    <h2><i class="bi bi-gear-fill" aria-hidden="true"></i>16. Site Settings &amp; Branding</h2>
+
+                    <p>Site Settings is the highest-leverage screen: one change here updates dozens of places at once.
+                    It is available to Administrators only.</p>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Group</th><th>Controls</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Business Identity</strong></td><td>Company name, tagline, logo, favicon, footer text, copyright line.</td></tr>
+                            <tr><td><strong>Contact Details</strong></td><td>Emails, phone numbers, WhatsApp number, address, map embed, coordinates.</td></tr>
+                            <tr><td><strong>Brand Theme</strong></td><td>Primary, secondary and accent colours, plus heading and body fonts.</td></tr>
+                            <tr><td><strong>Marketing</strong></td><td>Analytics IDs, brochure file, urgency banner text and expiry.</td></tr>
+                            <tr><td><strong>Feature Toggles</strong></td><td>Switch the urgency banner, exit-intent popup, newsletter, live chat and 3D effects on or off.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Re-branding for a different industry</h3>
+                    <p>To repurpose this site for another business entirely: change the company name and tagline,
+                    set new brand colours, upload a new logo, then work down the Page Content screens replacing the
+                    text and images. No code changes are required at any point.</p>
+
+                    <h3>Choosing colours</h3>
+                    <ul>
+                        <li><strong>Primary</strong> — your main brand colour. Used on buttons, links and icons. Should be dark enough for white text to be readable on it.</li>
+                        <li><strong>Secondary</strong> — a darker shade. Used for dark sections and the footer.</li>
+                        <li><strong>Accent</strong> — a contrasting highlight colour. Used on the most important buttons and the gradient words in headlines.</li>
+                    </ul>
+
+                    <h3>The Google Map</h3>
+                    <p>In Google Maps, find your location, choose <em>Share → Embed a map</em>, copy the HTML, and
+                    paste only the address inside <code>src="…"</code> into the <em>Google Maps Embed URL</em> field.</p>
+                </section>
+
+                @* ============================================================ 17 *@
+                <section class="docs-section" id="seo">
+                    <h2><i class="bi bi-search" aria-hidden="true"></i>17. SEO &amp; Social Sharing</h2>
+
+                    <p>The <em>SEO Settings</em> screen holds one record per page path. The record with the path
+                    <code>/</code> is the site-wide default; any page without its own record uses it.</p>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Field</th><th>Guidance</th></tr></thead>
+                        <tbody>
+                            <tr><td>Meta Title</td><td>50–60 characters. Put your main keyword and your business name in it.</td></tr>
+                            <tr><td>Meta Description</td><td>140–160 characters. This is the sentence shown in search results, so write it to earn the click.</td></tr>
+                            <tr><td>Robots Directive</td><td><code>index, follow</code> normally. Use <code>noindex, nofollow</code> to hide a page from search engines.</td></tr>
+                            <tr><td>Canonical URL</td><td>Prevents duplicate-content penalties. Leave empty and the page's own address is used.</td></tr>
+                            <tr><td>OG Title / Description / Image</td><td>What appears when the page is shared on Facebook, LinkedIn or WhatsApp. Image should be 1200×630.</td></tr>
+                            <tr><td>Twitter Card</td><td>The same for X/Twitter. Falls back to the Open Graph values when empty.</td></tr>
+                            <tr><td>Additional JSON-LD</td><td>Advanced. Leave empty unless a specialist asks you to fill it.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>What happens automatically</h3>
+                    <p>You never have to maintain these by hand — the site generates them from your content:</p>
+                    <ul>
+                        <li><strong>Structured data</strong> describing your business, opening hours, location, services, reviews, star rating and FAQs.</li>
+                        <li><strong><code>/sitemap.xml</code></strong>, rebuilt from your live pages, services, projects and posts.</li>
+                        <li><strong><code>/robots.txt</code></strong>, which points crawlers at the sitemap and keeps them out of the admin panel.</li>
+                        <li>Canonical links, Open Graph tags and Twitter Card tags on every page.</li>
+                    </ul>
+
+                    <div class="callout callout--tip">
+                        <i class="bi bi-check2-square" aria-hidden="true"></i>
+                        <div><p>After going live, submit <code>/sitemap.xml</code> to Google Search Console. It is
+                        the single fastest way to get your pages indexed.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 18 *@
+                <section class="docs-section" id="marketing">
+                    <h2><i class="bi bi-megaphone-fill" aria-hidden="true"></i>18. Marketing &amp; Conversion Tools</h2>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Tool</th><th>What it does</th><th>Where to configure it</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Urgency banner</strong></td><td>Gold bar at the very top with a live countdown to your offer's expiry.</td><td>Site Settings → Marketing</td></tr>
+                            <tr><td><strong>Exit-intent popup</strong></td><td>Offers a discount when the visitor's mouse leaves the window. Shows once per session.</td><td>Site Settings → Feature Toggles</td></tr>
+                            <tr><td><strong>Floating WhatsApp button</strong></td><td>Opens WhatsApp with a pre-written message.</td><td>Site Settings → WhatsApp Number</td></tr>
+                            <tr><td><strong>Floating call button</strong></td><td>Dials your number on a phone.</td><td>Site Settings → Primary Phone</td></tr>
+                            <tr><td><strong>Live chat button</strong></td><td>Placeholder that points visitors at WhatsApp. Connect a real provider via the script URL.</td><td>Site Settings → Feature Toggles</td></tr>
+                            <tr><td><strong>Newsletter form</strong></td><td>Footer sign-up feeding the Subscribers list.</td><td>Site Settings → Feature Toggles</td></tr>
+                            <tr><td><strong>Brochure download</strong></td><td>Adds a download button to the About section.</td><td>Site Settings → Brochure File</td></tr>
+                            <tr><td><strong>Mid-page CTA band</strong></td><td>Always-on call to action between the process and pricing sections.</td><td>Always shown</td></tr>
+                            <tr><td><strong>Animated statistics</strong></td><td>Counters that count up when scrolled into view.</td><td>Statistics screen</td></tr>
+                            <tr><td><strong>Trust badges</strong></td><td>Credibility indicators under the hero buttons.</td><td>Trust Badges screen</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Running a limited-time offer</h3>
+                    <ol class="docs-steps">
+                        <li>Open <em>Site Settings → Marketing</em>.</li>
+                        <li>Write the offer into <em>Urgency Banner Text</em>.</li>
+                        <li>Set <em>Offer Expires</em> to the end date and time.</li>
+                        <li>Confirm <em>Urgency banner</em> is switched on, and save.</li>
+                    </ol>
+                    <p>A live countdown appears at the top of every page and the banner removes itself the moment the
+                    offer expires, so a stale promotion can never be left showing.</p>
+                </section>
+
+                @* ============================================================ 19 *@
+                <section class="docs-section" id="animations">
+                    <h2><i class="bi bi-badge-3d-fill" aria-hidden="true"></i>19. 3D Effects &amp; Animation</h2>
+
+                    <p>The site uses depth and motion deliberately, to direct attention rather than to decorate.
+                    All of it is CSS and a small amount of JavaScript — there is no heavy 3D library to slow the page down.</p>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Effect</th><th>Where it appears</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Pointer tilt</strong></td><td>Service, feature, certification and project cards lean toward your cursor in perspective, with a light reflection that tracks the pointer.</td></tr>
+                            <tr><td><strong>Photo lift</strong></td><td>Images push out of their frame toward you on hover, casting a soft shadow beneath.</td></tr>
+                            <tr><td><strong>Card flip</strong></td><td>Team member cards rotate 180° to reveal the biography on the reverse face.</td></tr>
+                            <tr><td><strong>Hero parallax</strong></td><td>The hero artwork and its floating badges move at different depths as the mouse moves.</td></tr>
+                            <tr><td><strong>Depth stack</strong></td><td>The About section's two photographs sit at different depths and shift as you hover.</td></tr>
+                            <tr><td><strong>Rotating cube</strong></td><td>A six-faced 3D cube of service icons in the Features section.</td></tr>
+                            <tr><td><strong>Flipping medallions</strong></td><td>Work Process step numbers rotate to reveal their icon.</td></tr>
+                            <tr><td><strong>Floating badges</strong></td><td>Trust badges drift gently in three dimensions.</td></tr>
+                            <tr><td><strong>Reveal on scroll</strong></td><td>Sections fade and slide in as they enter the viewport, staggered so grids cascade.</td></tr>
+                            <tr><td><strong>Counters</strong></td><td>Statistics count up from zero when scrolled into view.</td></tr>
+                            <tr><td><strong>Comparison slider</strong></td><td>Drag to wipe between before and after photographs.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Turning the effects off</h3>
+                    <p>Site Settings → Feature Toggles → <em>3D effects</em>. The site remains fully functional and
+                    attractive without them.</p>
+
+                    <div class="callout callout--info">
+                        <i class="bi bi-universal-access" aria-hidden="true"></i>
+                        <div><p>Motion is disabled automatically for visitors whose operating system requests reduced
+                        motion, and pointer-driven effects are skipped on touch devices where they would interfere
+                        with scrolling. You do not have to manage this.</p></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 20 *@
+                <section class="docs-section" id="features">
+                    <h2><i class="bi bi-list-stars" aria-hidden="true"></i>20. Complete Feature List</h2>
+
+                    <h3>Public landing page</h3>
+                    <table class="docs-table">
+                        <thead><tr><th>Section</th><th>In one line</th></tr></thead>
+                        <tbody>
+                            <tr><td>Urgency banner</td><td>Dismissible offer bar with a live countdown.</td></tr>
+                            <tr><td>Sticky navigation</td><td>Glass header that condenses on scroll, with smooth scrolling and active-section highlighting.</td></tr>
+                            <tr><td>Hero</td><td>Auto-rotating slides, image or video background, dual CTAs, rating and trust badges, 3D artwork.</td></tr>
+                            <tr><td>Statistics strip</td><td>Animated counters on a gradient card.</td></tr>
+                            <tr><td>About</td><td>Depth-stacked photographs, key differentiators, consultation and brochure buttons.</td></tr>
+                            <tr><td>Core services</td><td>Tilting cards with icons, bullets, prices and links to detail pages.</td></tr>
+                            <tr><td>Why choose us</td><td>Glassmorphism cards on a dark gradient.</td></tr>
+                            <tr><td>Features &amp; benefits</td><td>Benefit grid beside a rotating 3D cube.</td></tr>
+                            <tr><td>Work process</td><td>Connected timeline with flipping numbered medallions.</td></tr>
+                            <tr><td>Mid-page CTA</td><td>Free-survey conversion band.</td></tr>
+                            <tr><td>Pricing</td><td>Comparison table with a highlighted recommended plan and struck-through discounts.</td></tr>
+                            <tr><td>Portfolio</td><td>Filterable gallery with hover overlays and case-study pages.</td></tr>
+                            <tr><td>Before &amp; after</td><td>Drag-to-compare sliders. Appears only when both images exist.</td></tr>
+                            <tr><td>Testimonials</td><td>Review carousel with star ratings and photographs.</td></tr>
+                            <tr><td>Team</td><td>3D flip cards with biographies and social links.</td></tr>
+                            <tr><td>Client logos</td><td>Infinite marquee that pauses on hover.</td></tr>
+                            <tr><td>Certifications &amp; awards</td><td>Credibility grid with badges.</td></tr>
+                            <tr><td>FAQ</td><td>Single-open accordion, also published as structured data.</td></tr>
+                            <tr><td>Blog</td><td>Three newest articles, with a full archive at <code>/blog</code>.</td></tr>
+                            <tr><td>Contact</td><td>Ten-field validated form, contact details, business hours, social links and an embedded map.</td></tr>
+                            <tr><td>Footer</td><td>Company summary, link columns, newsletter sign-up, social icons and legal links.</td></tr>
+                            <tr><td>Floating actions</td><td>WhatsApp, call, live chat and back-to-top buttons.</td></tr>
+                            <tr><td>Exit-intent popup</td><td>Discount offer with a short lead form.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Admin panel</h3>
+                    <div class="feature-grid">
+                        <div class="feature-card"><i class="bi bi-speedometer2"></i><strong>Analytics dashboard</strong><span>KPIs, 30-day trends, source, status, page and device breakdowns.</span></div>
+                        <div class="feature-card"><i class="bi bi-inbox-fill"></i><strong>Lead inbox</strong><span>Filter, triage, annotate, export to CSV.</span></div>
+                        <div class="feature-card"><i class="bi bi-collection-fill"></i><strong>15 content managers</strong><span>Full create, edit, delete, hide and reorder on every section.</span></div>
+                        <div class="feature-card"><i class="bi bi-arrows-move"></i><strong>Drag-to-reorder</strong><span>Change the order of anything on the page by dragging a row.</span></div>
+                        <div class="feature-card"><i class="bi bi-toggle-on"></i><strong>Show/hide switches</strong><span>Take an item off the site without deleting it.</span></div>
+                        <div class="feature-card"><i class="bi bi-folder-fill"></i><strong>Media library</strong><span>Foldered uploads with previews and one-click URL copying.</span></div>
+                        <div class="feature-card"><i class="bi bi-palette-fill"></i><strong>Live theming</strong><span>Colours and fonts applied site-wide without a rebuild.</span></div>
+                        <div class="feature-card"><i class="bi bi-search"></i><strong>SEO manager</strong><span>Per-page meta, Open Graph, Twitter Cards and canonicals.</span></div>
+                        <div class="feature-card"><i class="bi bi-envelope-heart-fill"></i><strong>Subscribers</strong><span>Newsletter list with CSV export.</span></div>
+                        <div class="feature-card"><i class="bi bi-bug-fill"></i><strong>Error log</strong><span>Recorded exceptions with full stack traces.</span></div>
+                        <div class="feature-card"><i class="bi bi-people-fill"></i><strong>Roles</strong><span>Administrator and Editor permission levels.</span></div>
+                        <div class="feature-card"><i class="bi bi-download"></i><strong>Data export</strong><span>Excel-ready CSV for leads and subscribers.</span></div>
+                    </div>
+                </section>
+
+                @* ============================================================ 21 *@
+                <section class="docs-section" id="accessibility">
+                    <h2><i class="bi bi-universal-access-circle" aria-hidden="true"></i>21. Accessibility &amp; Performance</h2>
+
+                    <h3>Accessibility</h3>
+                    <ul>
+                        <li>A skip link lets keyboard users jump straight to the content.</li>
+                        <li>Every interactive element is reachable and operable by keyboard, with a clearly visible focus ring.</li>
+                        <li>Images carry descriptive alternative text; decorative graphics are hidden from screen readers.</li>
+                        <li>Forms use real labels, and errors are announced rather than only shown in colour.</li>
+                        <li>Colour contrast targets WCAG AA, with a stronger palette applied automatically when the visitor asks for higher contrast.</li>
+                        <li>Animation is disabled for visitors who request reduced motion.</li>
+                    </ul>
+                    <p>Your part: write meaningful alternative text when you upload images, and do not rely on colour
+                    alone to convey meaning in the text you write.</p>
+
+                    <h3>Performance</h3>
+                    <ul>
+                        <li>The assembled page is cached in memory and rebuilt only when you save a change.</li>
+                        <li>Below-the-fold images load lazily; the hero image is prioritised so the page paints fast.</li>
+                        <li>Responses are Brotli/Gzip compressed and static assets carry long cache lifetimes with automatic cache-busting.</li>
+                        <li>Images and video are declared with dimensions so the layout never jumps while loading.</li>
+                        <li>Fonts load without blocking rendering.</li>
+                    </ul>
+                    <p>Your part: compress images before uploading. Nothing else affects speed as much.</p>
+                </section>
+
+                @* ============================================================ 22 *@
+                <section class="docs-section" id="troubleshooting">
+                    <h2><i class="bi bi-tools" aria-hidden="true"></i>22. Troubleshooting</h2>
+
+                    <table class="docs-table">
+                        <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
+                        <tbody>
+                            <tr><td>My change is not showing on the site</td><td>Confirm you pressed Save and that the item's visibility switch is on. Then hard-refresh the browser with <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</td></tr>
+                            <tr><td>An image shows as broken</td><td>The address is wrong or the file was deleted from the Media Library. Re-upload and paste the new address.</td></tr>
+                            <tr><td>"Your session expired" on a form</td><td>The page sat open too long. Refresh and submit again.</td></tr>
+                            <tr><td>Locked out of the admin panel</td><td>Five failed attempts locks the account for 15 minutes. Wait, then try again.</td></tr>
+                            <tr><td>A whole section has vanished</td><td>That section hides itself when it has no visible items. Check the matching content screen for items switched off.</td></tr>
+                            <tr><td>The before/after slider is missing</td><td>Both the Before and After images must be filled in on the same project.</td></tr>
+                            <tr><td>Upload rejected</td><td>The file is over 10 MB or its type is not allowed. See section 15.</td></tr>
+                            <tr><td>The map is blank</td><td>The embed URL is wrong. Re-copy it from Google Maps as described in section 16.</td></tr>
+                            <tr><td>The countdown is not showing</td><td>Set an expiry date in the future and make sure the urgency banner toggle is on. It also hides for the rest of the session once a visitor dismisses it.</td></tr>
+                            <tr><td>Something else went wrong</td><td>Administrators can open <em>Error Log</em> for the exact error and stack trace to send to a developer.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                @* ============================================================ 23 *@
+                <section class="docs-section" id="faq-admin">
+                    <h2><i class="bi bi-question-circle-fill" aria-hidden="true"></i>23. Administrator FAQ</h2>
+
+                    <h3>Can I use this for a business that is not a moving company?</h3>
+                    <p>Yes — that is the point of the design. Every section is generic content driven from the
+                    database. Change the company name, colours, services and images and it becomes a clinic, law
+                    firm, school, agency, restaurant or factory website. No code changes.</p>
+
+                    <h3>Will I lose data if I delete something?</h3>
+                    <p>Deleted items are marked as deleted rather than erased, so a developer can recover them from
+                    the database. For everyday use, prefer the visibility switch over deleting.</p>
+
+                    <h3>How many items can I add to a section?</h3>
+                    <p>There is no hard limit. In practice, 3 hero banners, 6 services, 3 pricing plans, 6–9 projects
+                    and 6–8 FAQs read best. More than that and visitors stop reading.</p>
+
+                    <h3>Do I need Google Analytics?</h3>
+                    <p>No. The built-in dashboard already reports traffic, sources, devices and conversion rate, and
+                    it works even when visitors block third-party trackers. Add a Google Analytics ID in Site Settings
+                    only if you need it for advertising campaigns.</p>
+
+                    <h3>How often should I publish a blog post?</h3>
+                    <p>Once or twice a month, consistently, beats a burst of ten and then silence. Write answers to
+                    the questions customers actually ask you on the phone.</p>
+
+                    <h3>Can two people edit at the same time?</h3>
+                    <p>Yes. Create a separate account per person so the audit trail shows who changed what. Avoid two
+                    people editing the same item simultaneously — the last save wins.</p>
+
+                    <h3>What should I do before launching?</h3>
+                    <ul>
+                        <li>Change the administrator password.</li>
+                        <li>Replace every piece of demonstration content and every placeholder image.</li>
+                        <li>Check the phone number, WhatsApp number, email address and map all work.</li>
+                        <li>Submit a test enquiry and confirm it reaches the inbox.</li>
+                        <li>Review the meta title and description in SEO Settings.</li>
+                        <li>Open the site on a phone and confirm every section reads well.</li>
+                        <li>Submit <code>/sitemap.xml</code> to Google Search Console.</li>
+                    </ul>
+                </section>
+
+                <div class="callout callout--tip">
+                    <i class="bi bi-life-preserver" aria-hidden="true"></i>
+                    <div>
+                        <p><strong>Still stuck?</strong> Contact support at
+                        <a href="mailto:@s.SupportEmail">@s.SupportEmail</a>
+                        @if (!string.IsNullOrWhiteSpace(s.PrimaryPhone))
+                        {
+                            <text> or call <a href="@ViewHelpers.TelHref(s.PrimaryPhone)">@s.PrimaryPhone</a></text>
+                        }.
+                        Developers should read <code>README.md</code> in the project root for setup, database and
+                        deployment instructions.</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Highlights the table-of-contents entry for whichever section is currently in view.
+        (function () {
+            var links = Array.prototype.slice.call(document.querySelectorAll('#docsToc a'));
+            var sections = links
+                .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+                .filter(Boolean);
+
+            if (!sections.length || !('IntersectionObserver' in window)) return;
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+
+                    links.forEach(function (a) {
+                        a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+                    });
+                });
+            }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+            sections.forEach(function (section) { observer.observe(section); });
+        })();
+    </script>
+}

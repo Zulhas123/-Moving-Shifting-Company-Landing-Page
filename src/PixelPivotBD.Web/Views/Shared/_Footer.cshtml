@@ -1,0 +1,119 @@
+@model PixelPivotBD.Web.Models.FooterViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+}
+
+<footer class="site-footer">
+    <div class="container-xxl">
+        <div class="row g-5">
+
+            <div class="col-lg-4">
+                <a class="brand mb-3" href="/" style="color: var(--white);">
+                    <span class="brand__mark" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                    <span class="brand__text">@s.CompanyName</span>
+                </a>
+
+                <p style="font-size: var(--text-sm);">@s.FooterAbout</p>
+
+                @if (Model.SocialLinks.Any())
+                {
+                    <div class="footer-social">
+                        @foreach (var link in Model.SocialLinks)
+                        {
+                            <a href="@link.Url" target="_blank" rel="noopener noreferrer"
+                               aria-label="@link.Platform" title="@link.Platform">
+                                <i class="bi @link.IconClass" aria-hidden="true"></i>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <h5>Company</h5>
+                <ul class="footer-links">
+                    <li><a href="/#about"><i class="bi bi-chevron-right"></i>About Us</a></li>
+                    <li><a href="/#process"><i class="bi bi-chevron-right"></i>How We Work</a></li>
+                    <li><a href="/#team"><i class="bi bi-chevron-right"></i>Our Team</a></li>
+                    <li><a href="/#portfolio"><i class="bi bi-chevron-right"></i>Projects</a></li>
+                    <li><a href="/blog"><i class="bi bi-chevron-right"></i>Blog</a></li>
+                    <li><a href="/documentation"><i class="bi bi-chevron-right"></i>User Manual</a></li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <h5>Our Services</h5>
+                <ul class="footer-links">
+                    @foreach (var service in Model.Services.Take(6))
+                    {
+                        <li>
+                            <a href="/services/@service.Slug">
+                                <i class="bi bi-chevron-right"></i>@service.Title
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="col-lg-3">
+                <h5>Get In Touch</h5>
+                <ul class="footer-links">
+                    @if (!string.IsNullOrWhiteSpace(s.PrimaryPhone))
+                    {
+                        <li><a href="@ViewHelpers.TelHref(s.PrimaryPhone)"><i class="bi bi-telephone-fill"></i>@s.PrimaryPhone</a></li>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(s.PrimaryEmail))
+                    {
+                        <li><a href="mailto:@s.PrimaryEmail"><i class="bi bi-envelope-fill"></i>@s.PrimaryEmail</a></li>
+                    }
+                    <li>
+                        <span class="d-inline-flex gap-2" style="font-size: var(--text-sm);">
+                            <i class="bi bi-geo-alt-fill"></i>@s.AddressLine, @s.City @s.PostalCode
+                        </span>
+                    </li>
+                </ul>
+
+                @if (s.EnableNewsletter)
+                {
+                    <h5 class="mt-4">Newsletter</h5>
+                    <p style="font-size: var(--text-sm);">Moving tips and exclusive offers. No spam, unsubscribe anytime.</p>
+
+                    <form class="newsletter-form" method="post" action="/subscribe" data-ajax-form novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="SourceSection" value="Footer" />
+
+                        <div class="hp-field" aria-hidden="true">
+                            <label for="footer-hp">Leave this empty</label>
+                            <input type="text" id="footer-hp" name="Website" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <label class="visually-hidden" for="footer-newsletter-email">Email address</label>
+                        <input class="form-control" id="footer-newsletter-email" type="email" name="Email"
+                               placeholder="your@email.com" required autocomplete="email" />
+
+                        <button class="btn btn-accent" type="submit" aria-label="Subscribe to newsletter">
+                            <i class="bi bi-send-fill" aria-hidden="true"></i>
+                        </button>
+                    </form>
+
+                    <div class="alert-inline" role="status"></div>
+                }
+            </div>
+        </div>
+
+        <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <span>&copy; @DateTime.UtcNow.Year @s.CopyrightText</span>
+
+            <nav aria-label="Legal">
+                <ul class="d-flex flex-wrap gap-4 m-0 p-0" style="list-style: none;">
+                    <li><a href="/privacy-policy" style="color: var(--ink-300);">Privacy Policy</a></li>
+                    <li><a href="/terms" style="color: var(--ink-300);">Terms of Service</a></li>
+                    <li><a href="/documentation" style="color: var(--ink-300);">Documentation</a></li>
+                    <li><a href="/sitemap.xml" style="color: var(--ink-300);">Sitemap</a></li>
+                    <li><a href="/admin" style="color: var(--ink-300);">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</footer>

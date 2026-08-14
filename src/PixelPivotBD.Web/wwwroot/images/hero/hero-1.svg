@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Professional moving crew">
+  <defs>
+    <linearGradient id="g298" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r298" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p298" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#g298)"/>
+  <rect width="1920" height="1080" fill="url(#p298)"/>
+  <rect width="1920" height="1080" fill="url(#r298)"/>
+  <circle cx="421" cy="368" r="234" fill="#ffffff" fill-opacity="0.03"/><circle cx="649" cy="937" r="193" fill="#ffffff" fill-opacity="0.05"/><circle cx="1272" cy="1070" r="218" fill="#ffffff" fill-opacity="0.07"/><circle cx="26" cy="561" r="153" fill="#ffffff" fill-opacity="0.07"/><circle cx="908" cy="278" r="79" fill="#ffffff" fill-opacity="0.05"/><circle cx="1136" cy="868" r="200" fill="#ffffff" fill-opacity="0.07"/><circle cx="1367" cy="597" r="87" fill="#ffffff" fill-opacity="0.03"/>
+  <g transform="translate(960.0, 475.2) scale(3.6)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-30 -12h32v24h-32z"/><path d="M2 -4h14l10 10v6h-24z"/><circle cx="-18" cy="16" r="5"/><circle cx="16" cy="16" r="5"/></g>
+  <text x="960.0" y="680.4" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="48.6">Professional moving crew</text>
+  <text x="960.0" y="756.0" text-anchor="middle" fill="#ffffff" fill-opacity="0.5" font-family="Inter,Segoe UI,sans-serif" font-size="35.64">Insured. On time. Every move.</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 506" width="900" height="506" role="img" aria-label="Packing Fragile Items">
+  <defs>
+    <linearGradient id="g602" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r602" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p602" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="506" fill="url(#g602)"/>
+  <rect width="900" height="506" fill="url(#p602)"/>
+  <rect width="900" height="506" fill="url(#r602)"/>
+  <circle cx="410" cy="94" r="77" fill="#ffffff" fill-opacity="0.07"/><circle cx="753" cy="154" r="94" fill="#ffffff" fill-opacity="0.07"/><circle cx="616" cy="245" r="83" fill="#ffffff" fill-opacity="0.03"/><circle cx="555" cy="294" r="40" fill="#ffffff" fill-opacity="0.05"/><circle cx="463" cy="314" r="91" fill="#ffffff" fill-opacity="0.03"/><circle cx="757" cy="330" r="75" fill="#ffffff" fill-opacity="0.03"/><circle cx="518" cy="71" r="51" fill="#ffffff" fill-opacity="0.03"/>
+  <g transform="translate(450.0, 222.64) scale(1.6866666666666668)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-22 -14 0 -24l22 10v20L0 26l-22-10z"/><path d="M-22 -14 0 -4l22 -10M0 -4v30"/></g>
+  <text x="450.0" y="318.78" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="22.77">Packing Fragile Items</text>
+  
+</svg>

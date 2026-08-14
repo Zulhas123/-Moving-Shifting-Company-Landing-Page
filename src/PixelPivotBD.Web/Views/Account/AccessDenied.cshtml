@@ -1,0 +1,40 @@
+@{
+    Layout = null;
+    var settings = ViewData["Settings"] as SiteSettings ?? new SiteSettings();
+    ViewData["Title"] = "Access Denied";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Access Denied — @settings.CompanyName</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="login-shell">
+        <div class="login-card text-center">
+            <span class="icon-badge mx-auto" style="width: 72px; height: 72px; font-size: 2rem; color: #B91C1C; background: #FEE2E2; border-color: #FCA5A5;" aria-hidden="true">
+                <i class="bi bi-shield-lock-fill"></i>
+            </span>
+
+            <h1 class="mt-3" style="font-size: var(--text-2xl);">Access Denied</h1>
+
+            <p style="color: var(--ink-500); font-size: var(--text-sm);">
+                Your account does not have permission to view this page. If you believe this is a mistake,
+                ask an administrator to review your role.
+            </p>
+
+            <div class="d-grid gap-2 mt-4">
+                <a class="btn btn-primary" href="/admin"><i class="bi bi-speedometer2" aria-hidden="true"></i>Back to Dashboard</a>
+                <a class="btn btn-outline" href="/"><i class="bi bi-house-fill" aria-hidden="true"></i>Go to Website</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

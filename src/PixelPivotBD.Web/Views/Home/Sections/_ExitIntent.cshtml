@@ -1,0 +1,88 @@
+@model LandingPageViewModel
+
+<div class="exit-modal" id="exitModal" role="dialog" aria-modal="true"
+     aria-labelledby="exitModalTitle" aria-hidden="true">
+
+    <div class="exit-modal__panel">
+        <button class="exit-modal__close" id="exitModalClose" type="button" aria-label="Close offer">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+
+        <div class="text-center mb-4">
+            <span class="icon-badge icon-badge--accent mx-auto float-3d" aria-hidden="true"
+                  style="width: 84px; height: 84px; font-size: 2.2rem;">
+                <i class="bi bi-gift-fill"></i>
+            </span>
+
+            <span class="chip chip--accent mb-2">
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>Before You Go
+            </span>
+
+            <h2 id="exitModalTitle" style="font-size: var(--text-2xl);">
+                Save <span class="text-gradient">25%</span> on Your First Move
+            </h2>
+
+            <p style="color: var(--ink-500); font-size: var(--text-sm); margin-bottom: 0;">
+                Leave your number and we will call back within 30 minutes with a fixed, written quote —
+                plus this month's discount already applied.
+            </p>
+        </div>
+
+        <form method="post" action="/request-quote" data-ajax-form novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Source" value="@((int)LeadSource.ExitIntentOffer)" />
+            <input type="hidden" name="Subject" value="Exit-intent 25% offer claim" />
+
+            <div class="hp-field" aria-hidden="true">
+                <label for="exit-hp">Leave this field empty</label>
+                <input type="text" id="exit-hp" name="Website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="exit-name">Your Name<span class="req">*</span></label>
+                    <input class="form-control" id="exit-name" name="FullName" type="text"
+                           placeholder="Your full name" required minlength="2" autocomplete="name" />
+                </div>
+
+                <div class="col-sm-6">
+                    <label class="form-label" for="exit-phone">Phone<span class="req">*</span></label>
+                    <input class="form-control" id="exit-phone" name="Phone" type="tel"
+                           placeholder="+880 1XXX-XXXXXX" required autocomplete="tel" />
+                </div>
+
+                <div class="col-sm-6">
+                    <label class="form-label" for="exit-email">Email<span class="req">*</span></label>
+                    <input class="form-control" id="exit-email" name="Email" type="email"
+                           placeholder="you@example.com" required autocomplete="email" />
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" id="exit-consent" name="ConsentGiven"
+                               type="checkbox" value="true" data-require-check required />
+                        <input type="hidden" name="ConsentGiven" value="false" />
+                        <label class="form-check-label" for="exit-consent" style="font-size: var(--text-xs);">
+                            I agree to be contacted about this offer.
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <button class="btn btn-accent btn-lg btn-block" type="submit">
+                        <i class="bi bi-unlock-fill" aria-hidden="true"></i>Claim My 25% Discount
+                    </button>
+                </div>
+
+                <div class="col-12 text-center">
+                    <button class="btn btn-sm" type="button" data-exit-close
+                            style="background: transparent; color: var(--ink-400); border: 0;">
+                        No thanks, I'll pay full price
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="alert-inline mt-3" role="status"></div>
+    </div>
+</div>

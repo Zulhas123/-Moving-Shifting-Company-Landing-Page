@@ -1,0 +1,154 @@
+@model Lead
+@{
+    ViewData["Title"] = $"Lead — {Model.FullName}";
+    string PillClass(LeadStatus s) => "pill pill--" + s.ToString().ToLowerInvariant();
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi bi-person-lines-fill" style="color: var(--brand-primary);" aria-hidden="true"></i>@Model.FullName</h1>
+        <p>
+            Received @Model.CreatedAtUtc.ToString("dd MMMM yyyy 'at' HH:mm") UTC ·
+            <span class="@PillClass(Model.Status)">@Model.Status</span>
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline" href="/admin/leads"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back</a>
+        <a class="btn btn-primary" href="tel:@Model.Phone"><i class="bi bi-telephone-fill" aria-hidden="true"></i>Call</a>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <div class="col-lg-8">
+        <div class="admin-card mb-3">
+            <div class="admin-card__head"><h2><i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>Enquiry Details</h2></div>
+            <div class="admin-card__body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <span class="form-label">Email</span>
+                        <a href="mailto:@Model.Email">@Model.Email</a>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Phone</span>
+                        <a href="tel:@Model.Phone">@Model.Phone</a>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Service Interest</span>
+                        <span>@(Model.ServiceInterest ?? "—")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Estimated Budget</span>
+                        <span>@(Model.Budget ?? "—")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Moving From</span>
+                        <span>@(Model.MovingFrom ?? "—")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Moving To</span>
+                        <span>@(Model.MovingTo ?? "—")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Preferred Date</span>
+                        <span>@(Model.PreferredDate?.ToString("dd MMMM yyyy") ?? "Not specified")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="form-label">Source</span>
+                        <span class="pill pill--off">@Model.Source</span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Subject))
+                    {
+                        <div class="col-12">
+                            <span class="form-label">Subject</span>
+                            <span>@Model.Subject</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Message))
+                    {
+                        <div class="col-12">
+                            <span class="form-label">Message</span>
+                            <div style="padding: 1rem; background: var(--admin-bg); border-radius: 9px; white-space: pre-wrap;">@Model.Message</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card__head"><h2><i class="bi bi-hdd-network-fill me-2" aria-hidden="true"></i>Attribution</h2></div>
+            <div class="admin-card__body">
+                <div class="hours-row"><span>Landing page</span><span>@(Model.LandingPage ?? "—")</span></div>
+                <div class="hours-row"><span>Referrer</span><span style="word-break: break-all;">@(string.IsNullOrWhiteSpace(Model.Referrer) ? "Direct" : Model.Referrer)</span></div>
+                <div class="hours-row"><span>IP address</span><span>@(Model.IpAddress ?? "—")</span></div>
+                <div class="hours-row"><span>User agent</span><span style="word-break: break-all; font-size: .75rem;">@(Model.UserAgent ?? "—")</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="admin-card mb-3">
+            <div class="admin-card__head"><h2><i class="bi bi-kanban-fill me-2" aria-hidden="true"></i>Update Status</h2></div>
+
+            <form class="admin-card__body admin-form" method="post" action="/admin/leads/updatestatus">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label" for="status">Pipeline Stage</label>
+                    <select class="form-select" id="status" name="status">
+                        @foreach (var s in Enum.GetValues<LeadStatus>())
+                        {
+                            @Html.Raw($"<option value=\"{(int)s}\"{(Model.Status == s ? " selected" : "")}>{s}</option>")
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="notes">Internal Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="6"
+                              placeholder="Call outcome, quoted amount, follow-up date…">@Model.AdminNotes</textarea>
+                    <span class="form-hint">Visible only to administrators, never to the customer.</span>
+                </div>
+
+                <button class="btn btn-primary btn-block" type="submit">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>Save
+                </button>
+            </form>
+        </div>
+
+        <div class="admin-card mb-3">
+            <div class="admin-card__head"><h2><i class="bi bi-send-fill me-2" aria-hidden="true"></i>Quick Actions</h2></div>
+            <div class="admin-card__body d-grid gap-2">
+                <a class="btn btn-outline btn-sm" href="tel:@Model.Phone">
+                    <i class="bi bi-telephone-fill" aria-hidden="true"></i>Call @Model.Phone
+                </a>
+                <a class="btn btn-outline btn-sm"
+                   href="mailto:@Model.Email?subject=@Uri.EscapeDataString("Re: Your moving enquiry")">
+                    <i class="bi bi-envelope-fill" aria-hidden="true"></i>Send Email
+                </a>
+                <a class="btn btn-outline btn-sm"
+                   href="https://wa.me/@System.Text.RegularExpressions.Regex.Replace(Model.Phone, @"[^\d]", "")"
+                   target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i>Open WhatsApp
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card__body">
+                <form method="post" action="/admin/leads/delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button class="btn btn-outline btn-block" type="submit" style="color: #B91C1C; border-color: #FCA5A5;"
+                            data-confirm="Delete this lead? It will be removed from the inbox.">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>Delete Lead
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

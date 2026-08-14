@@ -1,0 +1,42 @@
+@model LandingPageViewModel
+
+@if (Model.WhyChooseUs.Any())
+{
+    <section class="section section--dark" id="why-us">
+        <div class="orb orb--accent" style="width: 420px; height: 420px; top: 10%; right: -8%; opacity: .28;" aria-hidden="true"></div>
+
+        <div class="container-xxl">
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-shield-fill-check" aria-hidden="true"></i>Why Choose Us</span>
+                <h2 class="section-title">Six Reasons Customers <span class="text-gradient">Come Back and Refer Us</span></h2>
+                <p class="section-subtitle">
+                    Anyone can move a box. These are the commitments that put us above 4.9 out of 5 across thousands of reviews.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (item, index) in Model.WhyChooseUs.Select((w, i) => (w, i)))
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <div class="card-glass card-glass--dark h-100 tilt-3d" data-tilt data-tilt-max="8"
+                             data-reveal="zoom" data-reveal-delay="@(index % 3 * 90)"
+                             style="padding: var(--space-6);">
+
+                            <span class="tilt-3d__gloss" aria-hidden="true"></span>
+
+                            <div class="tilt-3d__layer">
+                                <span class="icon-badge icon-badge--accent" aria-hidden="true"
+                                      style="background: rgba(var(--brand-accent-rgb), .16); border-color: rgba(var(--brand-accent-rgb), .32); color: var(--brand-accent);">
+                                    <i class="bi @item.IconClass"></i>
+                                </span>
+
+                                <h3 style="font-size: var(--text-lg); color: var(--white);">@item.Title</h3>
+                                <p style="font-size: var(--text-sm); color: var(--ink-300); margin: 0;">@item.Description</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

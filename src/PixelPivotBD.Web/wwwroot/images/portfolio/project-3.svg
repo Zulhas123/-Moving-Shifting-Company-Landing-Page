@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 465" width="620" height="465" role="img" aria-label="Chattogram Factory Line">
+  <defs>
+    <linearGradient id="g103" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r103" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p103" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="620" height="465" fill="url(#g103)"/>
+  <rect width="620" height="465" fill="url(#p103)"/>
+  <rect width="620" height="465" fill="url(#r103)"/>
+  <circle cx="467" cy="368" r="59" fill="#ffffff" fill-opacity="0.07"/><circle cx="79" cy="308" r="47" fill="#ffffff" fill-opacity="0.07"/><circle cx="391" cy="236" r="75" fill="#ffffff" fill-opacity="0.07"/><circle cx="121" cy="250" r="42" fill="#ffffff" fill-opacity="0.03"/><circle cx="227" cy="298" r="35" fill="#ffffff" fill-opacity="0.03"/><circle cx="230" cy="54" r="48" fill="#ffffff" fill-opacity="0.07"/><circle cx="535" cy="150" r="55" fill="#ffffff" fill-opacity="0.07"/>
+  <g transform="translate(310.0, 204.6) scale(1.55)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><circle cx="0" cy="0" r="9"/><path d="M0 -22v7M0 15v7M-22 0h7M15 0h7M-15.6 -15.6l5 5M10.6 10.6l5 5M15.6 -15.6l-5 5M-10.6 10.6l-5 5"/></g>
+  <text x="310.0" y="292.95" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="20.925">Chattogram Factory Line</text>
+  
+</svg>

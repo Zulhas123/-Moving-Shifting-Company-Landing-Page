@@ -1,0 +1,244 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+}
+
+<section class="section section--dark" id="contact">
+    <div class="orb orb--accent" style="width: 400px; height: 400px; bottom: -10%; left: -6%; opacity: .25;" aria-hidden="true"></div>
+
+    <div class="container-xxl">
+
+        <div class="section-head" data-reveal>
+            <span class="eyebrow"><i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>Contact Us</span>
+            <h2 class="section-title">Get Your <span class="text-gradient">Free Quote</span> in 30 Minutes</h2>
+            <p class="section-subtitle">
+                Fill in the form and a moving consultant will call you back. No obligation, no deposit required.
+            </p>
+        </div>
+
+        <div class="row g-4 g-xl-5">
+
+            @* ---------------- Contact details, hours & map ---------------- *@
+            <div class="col-lg-5">
+                <div data-reveal="left">
+
+                    <div class="mb-4">
+                        @if (!string.IsNullOrWhiteSpace(s.PrimaryPhone))
+                        {
+                            <div class="contact-info-item">
+                                <span class="contact-info-item__icon"><i class="bi bi-telephone-fill" aria-hidden="true"></i></span>
+                                <div>
+                                    <span class="contact-info-item__label">Call us</span>
+                                    <a class="contact-info-item__value" href="@ViewHelpers.TelHref(s.PrimaryPhone)">@s.PrimaryPhone</a>
+                                    @if (!string.IsNullOrWhiteSpace(s.SecondaryPhone))
+                                    {
+                                        <a class="d-block" href="@ViewHelpers.TelHref(s.SecondaryPhone)"
+                                           style="color: var(--ink-300); font-size: var(--text-sm);">@s.SecondaryPhone</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(s.PrimaryEmail))
+                        {
+                            <div class="contact-info-item">
+                                <span class="contact-info-item__icon"><i class="bi bi-envelope-fill" aria-hidden="true"></i></span>
+                                <div>
+                                    <span class="contact-info-item__label">Email us</span>
+                                    <a class="contact-info-item__value" href="mailto:@s.PrimaryEmail">@s.PrimaryEmail</a>
+                                    @if (!string.IsNullOrWhiteSpace(s.SupportEmail))
+                                    {
+                                        <a class="d-block" href="mailto:@s.SupportEmail"
+                                           style="color: var(--ink-300); font-size: var(--text-sm);">@s.SupportEmail</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="contact-info-item">
+                            <span class="contact-info-item__icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                            <div>
+                                <span class="contact-info-item__label">Visit us</span>
+                                <address class="contact-info-item__value mb-0" style="font-style: normal;">
+                                    @s.AddressLine<br />@s.City @s.PostalCode, @s.Country
+                                </address>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.BusinessHours.Any())
+                    {
+                        <div class="card-glass card-glass--dark p-4 mb-4">
+                            <h3 style="font-size: var(--text-base); color: var(--white);">
+                                <i class="bi bi-clock-fill" aria-hidden="true"></i> Business Hours
+                            </h3>
+
+                            @foreach (var hour in Model.BusinessHours)
+                            {
+                                var today = ViewHelpers.IsToday(hour);
+                                <div class="hours-row @(today ? "is-today" : "")"
+                                     style="border-color: rgba(255,255,255,.12); color: @(today ? "var(--brand-accent)" : "var(--ink-300)");">
+                                    <span>@hour.DayLabel @(today ? "(Today)" : "")</span>
+                                    <span>@(hour.IsClosed ? "Closed" : $"{hour.OpenTime} – {hour.CloseTime}")</span>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @if (Model.SocialLinks.Any())
+                    {
+                        <div class="footer-social mb-4">
+                            @foreach (var link in Model.SocialLinks)
+                            {
+                                <a href="@link.Url" target="_blank" rel="noopener noreferrer"
+                                   aria-label="@link.Platform" title="@link.Platform">
+                                    <i class="bi @link.IconClass" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(s.GoogleMapsEmbedUrl))
+                    {
+                        <iframe class="map-frame" src="@s.GoogleMapsEmbedUrl"
+                                title="Map showing @s.CompanyName office location"
+                                loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen></iframe>
+                    }
+                </div>
+            </div>
+
+            @* ---------------- Lead capture form ---------------- *@
+            <div class="col-lg-7">
+                <div class="contact-panel" data-reveal="right">
+
+                    <h3 style="font-size: var(--text-2xl);">Request Your Free Quote</h3>
+                    <p style="color: var(--ink-500); font-size: var(--text-sm);">
+                        Fields marked <span class="req" style="color: var(--danger);">*</span> are required.
+                        We reply to every enquiry within 30 minutes during business hours.
+                    </p>
+
+                    <div class="alert-inline @(TempData["FormSuccess"] != null ? "show alert-inline--success" : TempData["FormError"] != null ? "show alert-inline--error" : "")"
+                         role="status">
+                        @if (TempData["FormSuccess"] != null)
+                        {
+                            <i class="bi bi-check-circle-fill"></i><span>@TempData["FormSuccess"]</span>
+                        }
+                        else if (TempData["FormError"] != null)
+                        {
+                            <i class="bi bi-exclamation-triangle-fill"></i><span>@TempData["FormError"]</span>
+                        }
+                    </div>
+
+                    <form method="post" action="/contact" data-ajax-form novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Source" value="@((int)LeadSource.QuoteRequest)" />
+
+                        @* Honeypot — hidden off-screen, never shown to real users. *@
+                        <div class="hp-field" aria-hidden="true">
+                            <label for="contact-hp">Leave this field empty</label>
+                            <input type="text" id="contact-hp" name="Website" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-name">Full Name<span class="req">*</span></label>
+                                <input class="form-control" id="c-name" name="FullName" type="text"
+                                       placeholder="e.g. Farhana Rahman" required minlength="2" maxlength="150"
+                                       autocomplete="name" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-phone">Phone Number<span class="req">*</span></label>
+                                <input class="form-control" id="c-phone" name="Phone" type="tel"
+                                       placeholder="+880 1XXX-XXXXXX" required maxlength="50" autocomplete="tel" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-email">Email Address<span class="req">*</span></label>
+                                <input class="form-control" id="c-email" name="Email" type="email"
+                                       placeholder="you@example.com" required maxlength="200" autocomplete="email" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-service">Service Required</label>
+                                <select class="form-select" id="c-service" name="ServiceInterest">
+                                    <option value="">Select a service…</option>
+                                    @foreach (var service in Model.Services)
+                                    {
+                                        <option value="@service.Title">@service.Title</option>
+                                    }
+                                    <option value="Other">Something else</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-from">Moving From</label>
+                                <input class="form-control" id="c-from" name="MovingFrom" type="text"
+                                       placeholder="Current address or area" maxlength="250" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-to">Moving To</label>
+                                <input class="form-control" id="c-to" name="MovingTo" type="text"
+                                       placeholder="Destination address or area" maxlength="250" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-date">Preferred Moving Date</label>
+                                <input class="form-control" id="c-date" name="PreferredDate" type="date"
+                                       min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="c-budget">Estimated Budget</label>
+                                <select class="form-select" id="c-budget" name="Budget">
+                                    <option value="">Not sure yet</option>
+                                    <option value="Under ৳10,000">Under ৳10,000</option>
+                                    <option value="৳10,000 – ৳25,000">৳10,000 – ৳25,000</option>
+                                    <option value="৳25,000 – ৳50,000">৳25,000 – ৳50,000</option>
+                                    <option value="৳50,000 – ৳100,000">৳50,000 – ৳100,000</option>
+                                    <option value="Above ৳100,000">Above ৳100,000</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="c-message">Tell Us About Your Move</label>
+                                <textarea class="form-control" id="c-message" name="Message" rows="4" maxlength="4000"
+                                          placeholder="Number of rooms, floor level, lift availability, fragile or oversized items…"></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" id="c-consent" name="ConsentGiven"
+                                           type="checkbox" value="true" data-require-check required />
+                                    <input type="hidden" name="ConsentGiven" value="false" />
+                                    <label class="form-check-label" for="c-consent" style="font-size: var(--text-sm);">
+                                        I agree to the <a href="/privacy-policy" target="_blank">Privacy Policy</a>
+                                        and consent to being contacted about my enquiry.<span class="req">*</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <button class="btn btn-accent btn-lg btn-block" type="submit">
+                                    <i class="bi bi-send-fill" aria-hidden="true"></i>Send My Free Quote Request
+                                </button>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="d-flex flex-wrap gap-4 justify-content-center pt-2"
+                                     style="font-size: var(--text-xs); color: var(--ink-400);">
+                                    <span><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Data encrypted in transit</span>
+                                    <span><i class="bi bi-eye-slash-fill" aria-hidden="true"></i> Never sold or shared</span>
+                                    <span><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> 30-minute response</span>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

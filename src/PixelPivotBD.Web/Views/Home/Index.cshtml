@@ -1,0 +1,52 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    ViewData["Settings"] = Model.Settings;
+    ViewData["Seo"] = Model.Seo;
+    ViewData["SocialLinks"] = Model.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(Model.Settings, Model.SocialLinks, Model.Services);
+    ViewData["Title"] = Model.Seo.MetaTitle ?? $"{Model.Settings.CompanyName} — {Model.Settings.Tagline}";
+
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+
+@section Head {
+    @* Preload the first hero image so the LCP element is discovered immediately. *@
+    @if (Model.HeroBanners.FirstOrDefault()?.BackgroundImageUrl is { Length: > 0 } lcp)
+    {
+        <link rel="preload" as="image" href="@lcp" fetchpriority="high" />
+    }
+
+    @await Html.PartialAsync("_StructuredData", Model)
+}
+
+@await Html.PartialAsync("Sections/_Hero", Model)
+@await Html.PartialAsync("Sections/_Stats", Model)
+@await Html.PartialAsync("Sections/_About", Model)
+@await Html.PartialAsync("Sections/_Services", Model)
+@await Html.PartialAsync("Sections/_WhyChooseUs", Model)
+@await Html.PartialAsync("Sections/_Features", Model)
+@await Html.PartialAsync("Sections/_Process", Model)
+@await Html.PartialAsync("Sections/_CtaMid", Model)
+@await Html.PartialAsync("Sections/_Pricing", Model)
+@await Html.PartialAsync("Sections/_Portfolio", Model)
+
+@if (Model.HasBeforeAfter)
+{
+    @await Html.PartialAsync("Sections/_BeforeAfter", Model)
+}
+
+@await Html.PartialAsync("Sections/_Testimonials", Model)
+@await Html.PartialAsync("Sections/_Team", Model)
+@await Html.PartialAsync("Sections/_Clients", Model)
+@await Html.PartialAsync("Sections/_Certifications", Model)
+@await Html.PartialAsync("Sections/_Faq", Model)
+@await Html.PartialAsync("Sections/_Blog", Model)
+@await Html.PartialAsync("Sections/_Contact", Model)
+
+@section Modals {
+    @if (Model.Settings.EnableExitIntentPopup)
+    {
+        @await Html.PartialAsync("Sections/_ExitIntent", Model)
+    }
+}

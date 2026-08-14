@@ -1,0 +1,80 @@
+@model PagedResult<ErrorLog>
+@{
+    ViewData["Title"] = "Error Log";
+    var term = ViewData["Query"] as string;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi bi-bug-fill" style="color: var(--brand-primary);" aria-hidden="true"></i>Error Log</h1>
+        <p>Unhandled exceptions recorded by the application, newest first.</p>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <form method="post" action="/admin/errorlogs/clear">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-outline" type="submit" style="color: #B91C1C; border-color: #FCA5A5;"
+                    data-confirm="Clear all logged errors? This cannot be undone.">
+                <i class="bi bi-trash3" aria-hidden="true"></i>Clear Log
+            </button>
+        </form>
+    }
+</div>
+
+<div class="admin-card">
+    <div class="admin-card__head">
+        <form class="d-flex gap-2" method="get" action="/admin/errorlogs" role="search">
+            <label class="visually-hidden" for="q">Search errors</label>
+            <input class="form-control form-control-sm" id="q" type="search" name="q" value="@term"
+                   placeholder="Message or path…" style="min-width: 260px;" />
+            <button class="btn btn-outline btn-sm" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </form>
+
+        <span style="font-size: .8125rem; color: var(--admin-ink-soft);">
+            @Model.TotalCount.ToString("#,##0") entr@(Model.TotalCount == 1 ? "y" : "ies")
+        </span>
+    </div>
+
+    <div class="admin-card__body admin-card__body--flush">
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                No errors logged. That is exactly what you want to see here.
+            </div>
+        }
+        else
+        {
+            foreach (var entry in Model.Items)
+            {
+                <details style="border-bottom: 1px solid var(--admin-line);">
+                    <summary style="padding: .9rem 1.35rem; cursor: pointer; list-style: none;">
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="pill pill--lost">@(entry.StatusCode?.ToString() ?? "500")</span>
+                            <strong style="font-size: .875rem;">@entry.Message</strong>
+                            <span class="ms-auto" style="font-size: .75rem; color: var(--admin-ink-soft);">
+                                @entry.HttpMethod @entry.Path · @ViewHelpers.TimeAgo(entry.OccurredAtUtc)
+                            </span>
+                        </div>
+                    </summary>
+
+                    <div style="padding: 0 1.35rem 1.2rem;">
+                        <div class="row g-2 mb-3" style="font-size: .8125rem;">
+                            <div class="col-sm-3"><strong>Occurred:</strong> @entry.OccurredAtUtc.ToString("dd MMM yyyy HH:mm:ss") UTC</div>
+                            <div class="col-sm-3"><strong>User:</strong> @(entry.UserName ?? "Anonymous")</div>
+                            <div class="col-sm-3"><strong>IP:</strong> @(entry.IpAddress ?? "—")</div>
+                            <div class="col-sm-3"><strong>Source:</strong> @(entry.Source ?? "—")</div>
+                        </div>
+
+                        <pre style="padding: 1rem; background: #0E2148; color: #C7D2E4; border-radius: 9px;
+                                    font-size: .75rem; overflow-x: auto; max-height: 340px;">@entry.StackTrace</pre>
+                    </div>
+                </details>
+            }
+        }
+    </div>
+
+    @await Html.PartialAsync("_Pager", PagerViewModel.From(Model, "/admin/errorlogs",
+        new Dictionary<string, string?> { ["q"] = term }))
+</div>

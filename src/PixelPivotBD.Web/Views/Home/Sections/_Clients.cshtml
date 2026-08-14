@@ -1,0 +1,46 @@
+@model LandingPageViewModel
+
+@if (Model.ClientLogos.Any())
+{
+    <section class="section" id="clients" style="padding-block: var(--space-7);">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal style="margin-bottom: var(--space-6);">
+                <span class="eyebrow"><i class="bi bi-buildings-fill" aria-hidden="true"></i>Trusted By</span>
+                <h2 class="section-title" style="font-size: var(--text-2xl);">
+                    Organisations That Move With Us
+                </h2>
+            </div>
+
+            @* Duplicated track so the marquee loops seamlessly at -50%. *@
+            <div class="marquee" data-reveal aria-label="Client logos">
+                <div class="marquee__track">
+                    @for (var pass = 0; pass < 2; pass++)
+                    {
+                        foreach (var client in Model.ClientLogos)
+                        {
+                            <div style="flex: 0 0 auto;" aria-hidden="@(pass == 1 ? "true" : "false")">
+                                @if (!string.IsNullOrWhiteSpace(client.WebsiteUrl))
+                                {
+                                    <a href="@client.WebsiteUrl" target="_blank" rel="noopener noreferrer" title="@client.Name">
+                                        <img class="lazy-fade" src="@client.LogoUrl" alt="@client.Name"
+                                             loading="lazy" decoding="async" height="46"
+                                             style="height: 46px; width: auto; filter: grayscale(1); opacity: .6; transition: all var(--dur) var(--ease-out);"
+                                             onmouseover="this.style.filter='none';this.style.opacity='1'"
+                                             onmouseout="this.style.filter='grayscale(1)';this.style.opacity='.6'" />
+                                    </a>
+                                }
+                                else
+                                {
+                                    <img class="lazy-fade" src="@client.LogoUrl" alt="@client.Name"
+                                         loading="lazy" decoding="async" height="46"
+                                         style="height: 46px; width: auto; filter: grayscale(1); opacity: .6;" />
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Packed cartons">
+  <defs>
+    <linearGradient id="g103" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r103" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p103" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#g103)"/>
+  <rect width="800" height="600" fill="url(#p103)"/>
+  <rect width="800" height="600" fill="url(#r103)"/>
+  <circle cx="731" cy="467" r="131" fill="#ffffff" fill-opacity="0.07"/><circle cx="220" cy="79" r="119" fill="#ffffff" fill-opacity="0.07"/><circle cx="124" cy="391" r="101" fill="#ffffff" fill-opacity="0.05"/><circle cx="691" cy="121" r="104" fill="#ffffff" fill-opacity="0.03"/><circle cx="135" cy="227" r="116" fill="#ffffff" fill-opacity="0.03"/><circle cx="45" cy="230" r="55" fill="#ffffff" fill-opacity="0.07"/><circle cx="130" cy="535" r="79" fill="#ffffff" fill-opacity="0.03"/>
+  <g transform="translate(400.0, 264.0) scale(2.0)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-22 -14 0 -24l22 10v20L0 26l-22-10z"/><path d="M-22 -14 0 -4l22 -10M0 -4v30"/></g>
+  <text x="400.0" y="378.0" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="27.0">Packed cartons</text>
+  
+</svg>

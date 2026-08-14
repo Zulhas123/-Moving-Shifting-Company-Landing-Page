@@ -1,0 +1,16 @@
+@model PixelPivotBD.Domain.Common.BaseEntity
+@{
+    var route = ViewData["RouteName"] as string ?? ViewContext.RouteData.Values["controller"]?.ToString()?.ToLowerInvariant();
+}
+
+<div class="d-flex align-items-center gap-2">
+    <div class="form-check form-switch m-0">
+        <input class="form-check-input" type="checkbox"
+               data-toggle-active data-url="/admin/@route/toggleactive" data-id="@Model.Id"
+               @(Model.IsActive ? "checked" : "")
+               aria-label="Toggle visibility for item @Model.Id" />
+    </div>
+    <span class="pill @(Model.IsActive ? "pill--on" : "pill--off")" data-status-pill>
+        @(Model.IsActive ? "Visible" : "Hidden")
+    </span>
+</div>

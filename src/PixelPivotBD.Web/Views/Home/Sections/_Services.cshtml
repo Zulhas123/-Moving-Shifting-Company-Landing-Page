@@ -1,0 +1,82 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+
+@if (Model.Services.Any())
+{
+    <section class="section section--gradient" id="services">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>Core Services</span>
+                <h2 class="section-title">Everything You Need to Move, <span class="text-gradient">Under One Roof</span></h2>
+                <p class="section-subtitle">
+                    From a single-room flat to an entire factory floor — one accountable team, one fixed price,
+                    one delivery window we commit to in writing.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (service, index) in Model.Services.Select((s, i) => (s, i)))
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <article class="card-premium service-card tilt-3d" data-tilt data-tilt-max="7"
+                                 data-reveal data-reveal-delay="@(index % 3 * 90)">
+
+                            <span class="tilt-3d__gloss" aria-hidden="true"></span>
+
+                            <div class="tilt-3d__layer tilt-3d__layer--shallow">
+                                <span class="icon-badge" aria-hidden="true">
+                                    <i class="bi @service.IconClass"></i>
+                                </span>
+
+                                @if (service.IsFeatured)
+                                {
+                                    <span class="chip chip--accent mb-2">
+                                        <i class="bi bi-star-fill" aria-hidden="true"></i>Most Requested
+                                    </span>
+                                }
+
+                                <h3 style="font-size: var(--text-xl);">@service.Title</h3>
+                                <p style="font-size: var(--text-sm); color: var(--ink-500);">@service.ShortDescription</p>
+
+                                @{
+                                    var highlights = ViewHelpers.ToLines(service.Highlights);
+                                }
+                                @if (highlights.Any())
+                                {
+                                    <ul class="service-card__list">
+                                        @foreach (var line in highlights.Take(4))
+                                        {
+                                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>@line</span></li>
+                                        }
+                                    </ul>
+                                }
+
+                                <div class="service-card__price d-flex align-items-center justify-content-between gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(service.StartingPrice))
+                                    {
+                                        <span>
+                                            <small style="display: block; font-size: var(--text-xs); color: var(--ink-400); font-weight: 500;">Starting from</small>
+                                            @service.StartingPrice
+                                        </span>
+                                    }
+                                    <a class="btn btn-outline btn-sm" href="/services/@service.Slug"
+                                       aria-label="Read more about @service.Title">
+                                        Details<i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+
+            <div class="text-center mt-5" data-reveal>
+                <p class="mb-3" style="color: var(--ink-500);">Need something not listed here? We build custom relocation plans too.</p>
+                <a class="btn btn-primary btn-lg" href="#contact">
+                    <i class="bi bi-clipboard2-check-fill" aria-hidden="true"></i>Request a Custom Quote
+                </a>
+            </div>
+        </div>
+    </section>
+}

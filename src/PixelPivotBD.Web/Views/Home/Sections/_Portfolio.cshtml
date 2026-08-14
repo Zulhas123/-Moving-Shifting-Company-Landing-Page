@@ -1,0 +1,73 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+
+@if (Model.Portfolio.Any())
+{
+    <section class="section" id="portfolio">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-images" aria-hidden="true"></i>Our Projects</span>
+                <h2 class="section-title">Recent Moves We're <span class="text-gradient">Proud Of</span></h2>
+                <p class="section-subtitle">
+                    Homes, offices, factories and clinics. Every project below was delivered inside its promised window.
+                </p>
+            </div>
+
+            <div class="filter-bar" role="group" aria-label="Filter projects by category" data-reveal>
+                <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
+                    All Projects
+                </button>
+                @foreach (var category in Model.PortfolioCategories)
+                {
+                    <button class="filter-btn" type="button" data-filter="@category" aria-pressed="false">@category</button>
+                }
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (project, index) in Model.Portfolio.Select((p, i) => (p, i)))
+                {
+                    <div class="col-md-6 col-xl-4 portfolio-item" data-category="@project.Category">
+                        <article class="portfolio-card tilt-3d" data-tilt data-tilt-max="9"
+                                 data-reveal data-reveal-delay="@(index % 3 * 90)">
+
+                            <div class="photo-3d h-100">
+                                <img class="photo-3d__img lazy-fade" src="@project.ImageUrl"
+                                     alt="@project.Title — @project.Category relocation in @project.Location"
+                                     loading="lazy" decoding="async" width="620" height="465" />
+
+                                <div class="photo-3d__overlay">
+                                    <div class="tilt-3d__layer">
+                                        <span class="chip chip--accent mb-2">@project.Category</span>
+                                        <h3 style="color: var(--white); font-size: var(--text-lg); margin-bottom: .35rem;">
+                                            @project.Title
+                                        </h3>
+                                        <p style="font-size: var(--text-sm); color: rgba(255,255,255,.8); margin-bottom: .75rem;">
+                                            @ViewHelpers.Excerpt(project.ShortDescription, 96)
+                                        </p>
+
+                                        <div class="d-flex flex-wrap gap-3 align-items-center"
+                                             style="font-size: var(--text-xs); color: rgba(255,255,255,.72);">
+                                            @if (!string.IsNullOrWhiteSpace(project.Location))
+                                            {
+                                                <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> @project.Location</span>
+                                            }
+                                            @if (project.CompletedOn.HasValue)
+                                            {
+                                                <span><i class="bi bi-calendar-check" aria-hidden="true"></i> @project.CompletedOn.Value.ToString("MMM yyyy")</span>
+                                            }
+                                        </div>
+
+                                        <a class="btn btn-accent btn-sm mt-3" href="/portfolio/@project.Slug">
+                                            View Case Study<i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

@@ -1,0 +1,92 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+
+@if (Model.TeamMembers.Any())
+{
+    <section class="section section--muted" id="team">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-people-fill" aria-hidden="true"></i>Meet the Team</span>
+                <h2 class="section-title">The People Who <span class="text-gradient">Actually Move You</span></h2>
+                <p class="section-subtitle">
+                    Hover or tab onto a card to read each person's background. We never sub-contract — every name here is on staff.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var (member, index) in Model.TeamMembers.Select((m, i) => (m, i)))
+                {
+                    <div class="col-sm-6 col-lg-3">
+                        @* 3D flip card: front is the photo, back reveals bio + contacts. *@
+                        <div class="flip-3d" data-reveal="flip" data-reveal-delay="@(index * 90)"
+                             tabindex="0" role="group"
+                             aria-label="@member.FullName, @member.Designation. Focus to reveal biography.">
+
+                            <div class="flip-3d__inner">
+
+                                <div class="flip-3d__face flip-3d__face--front">
+                                    <div class="team-photo">
+                                        @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                                        {
+                                            <img class="lazy-fade" src="@member.PhotoUrl"
+                                                 alt="@member.FullName, @member.Designation"
+                                                 loading="lazy" decoding="async" width="400" height="400" />
+                                        }
+                                        else
+                                        {
+                                            <span class="avatar avatar--fallback"
+                                                  style="width: 100%; height: 100%; border-radius: 0; font-size: 3rem;">
+                                                @ViewHelpers.Initials(member.FullName)
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <div class="p-4 text-center">
+                                        <h3 style="font-size: var(--text-lg); margin-bottom: .1rem;">@member.FullName</h3>
+                                        <p style="font-size: var(--text-sm); color: var(--brand-primary); font-weight: 600; margin: 0;">
+                                            @member.Designation
+                                        </p>
+                                        @if (member.YearsOfExperience.HasValue)
+                                        {
+                                            <span class="chip mt-2">
+                                                <i class="bi bi-briefcase-fill" aria-hidden="true"></i>@member.YearsOfExperience yrs experience
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="flip-3d__face flip-3d__face--back">
+                                    <h4 style="font-size: var(--text-lg);">@member.FullName</h4>
+                                    <p style="font-size: var(--text-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--brand-accent);">
+                                        @member.Designation
+                                    </p>
+                                    <p style="font-size: var(--text-sm); color: rgba(255,255,255,.82);">@member.Bio</p>
+
+                                    <div class="team-social">
+                                        @if (!string.IsNullOrWhiteSpace(member.LinkedInUrl))
+                                        {
+                                            <a href="@member.LinkedInUrl" target="_blank" rel="noopener noreferrer"
+                                               aria-label="@member.FullName on LinkedIn"><i class="bi bi-linkedin"></i></a>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(member.FacebookUrl))
+                                        {
+                                            <a href="@member.FacebookUrl" target="_blank" rel="noopener noreferrer"
+                                               aria-label="@member.FullName on Facebook"><i class="bi bi-facebook"></i></a>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(member.Email))
+                                        {
+                                            <a href="mailto:@member.Email" aria-label="Email @member.FullName">
+                                                <i class="bi bi-envelope-fill"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

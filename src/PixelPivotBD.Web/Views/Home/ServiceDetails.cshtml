@@ -1,0 +1,134 @@
+@model Service
+@using PixelPivotBD.Web.Models
+@{
+    var landing = ViewData["Landing"] as LandingPageViewModel ?? new LandingPageViewModel();
+
+    ViewData["Settings"] = landing.Settings;
+    ViewData["SocialLinks"] = landing.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(landing.Settings, landing.SocialLinks, landing.Services);
+    ViewData["Title"] = $"{Model.Title} — {landing.Settings.CompanyName}";
+    ViewData["MetaDescription"] = Model.ShortDescription;
+
+    ViewData["Seo"] = new SeoSetting
+    {
+        MetaTitle = $"{Model.Title} | {landing.Settings.CompanyName}",
+        MetaDescription = Model.ShortDescription,
+        CanonicalUrl = $"/services/{Model.Slug}",
+        OgType = "website",
+        OgTitle = Model.Title,
+        OgDescription = Model.ShortDescription,
+        OgImageUrl = Model.ImageUrl,
+        RobotsDirective = "index, follow"
+    };
+
+    var highlights = ViewHelpers.ToLines(Model.Highlights);
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    Model.Title,
+    Model.ShortDescription,
+    "Our Services",
+    new[] { new Breadcrumb("Home", "/"), new Breadcrumb("Services", "/#services"), new Breadcrumb(Model.Title, null) }))
+
+<section class="section">
+    <div class="container-xxl">
+        <div class="row g-5">
+
+            <div class="col-lg-7">
+                <div data-reveal>
+                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                    {
+                        <div class="photo-3d mb-5" style="aspect-ratio: 16 / 9;">
+                            <img class="photo-3d__img lazy-fade" src="@Model.ImageUrl"
+                                 alt="@Model.Title service by @landing.Settings.CompanyName"
+                                 loading="eager" decoding="async" width="820" height="461" />
+                        </div>
+                    }
+
+                    <h2 style="font-size: var(--text-2xl);">About This Service</h2>
+                    <p style="font-size: var(--text-lg); color: var(--ink-600);">
+                        @(Model.FullDescription ?? Model.ShortDescription)
+                    </p>
+
+                    @if (highlights.Any())
+                    {
+                        <h3 class="mt-5" style="font-size: var(--text-xl);">What's Included</h3>
+                        <div class="row g-3">
+                            @foreach (var line in highlights)
+                            {
+                                <div class="col-sm-6">
+                                    <div class="d-flex gap-2 align-items-start">
+                                        <i class="bi bi-check-circle-fill" style="color: var(--success); margin-top: .3rem;" aria-hidden="true"></i>
+                                        <span>@line</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @if (landing.ProcessSteps.Any())
+                    {
+                        <h3 class="mt-5" style="font-size: var(--text-xl);">How It Works</h3>
+                        <ol class="p-0 m-0" style="list-style: none;">
+                            @foreach (var step in landing.ProcessSteps)
+                            {
+                                <li class="d-flex gap-3 py-3" style="border-bottom: 1px solid var(--ink-100);">
+                                    <span class="icon-badge" aria-hidden="true"
+                                          style="width: 46px; height: 46px; font-size: 1.05rem; margin: 0; flex: 0 0 auto;">
+                                        @step.StepLabel
+                                    </span>
+                                    <div>
+                                        <strong style="display: block; font-family: var(--font-heading);">@step.Title</strong>
+                                        <span style="font-size: var(--text-sm); color: var(--ink-500);">@step.Description</span>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </div>
+            </div>
+
+            <aside class="col-lg-5">
+                <div class="cta-band mb-4" data-reveal="right" style="padding: var(--space-6);">
+                    @if (!string.IsNullOrWhiteSpace(Model.StartingPrice))
+                    {
+                        <span class="chip chip--accent mb-2">Starting from</span>
+                        <div style="font-family: var(--font-heading); font-size: var(--text-4xl); font-weight: 800; color: var(--white); line-height: 1;">
+                            @Model.StartingPrice
+                        </div>
+                        <p style="color: rgba(255,255,255,.72); font-size: var(--text-sm); margin-top: .5rem;">
+                            Final price confirmed free of charge at survey.
+                        </p>
+                    }
+
+                    <a class="btn btn-accent btn-block btn-lg mt-3" href="/#contact">
+                        <i class="bi bi-calculator-fill" aria-hidden="true"></i>Get a Free Quote
+                    </a>
+
+                    @if (!string.IsNullOrWhiteSpace(landing.Settings.PrimaryPhone))
+                    {
+                        <a class="btn btn-ghost-light btn-block mt-2" href="@ViewHelpers.TelHref(landing.Settings.PrimaryPhone)">
+                            <i class="bi bi-telephone-fill" aria-hidden="true"></i>@landing.Settings.PrimaryPhone
+                        </a>
+                    }
+                </div>
+
+                <div class="card-premium" data-reveal="right" data-reveal-delay="120">
+                    <h3 style="font-size: var(--text-base);">Other Services</h3>
+                    @foreach (var other in landing.Services.Where(x => x.Id != Model.Id))
+                    {
+                        <a href="/services/@other.Slug" class="d-flex gap-3 align-items-center py-3"
+                           style="border-bottom: 1px solid var(--ink-100); color: inherit;">
+                            <span class="icon-badge" aria-hidden="true"
+                                  style="width: 42px; height: 42px; font-size: 1.05rem; margin: 0; flex: 0 0 auto;">
+                                <i class="bi @other.IconClass"></i>
+                            </span>
+                            <span style="font-size: var(--text-sm); font-weight: 600;">@other.Title</span>
+                            <i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i>
+                        </a>
+                    }
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

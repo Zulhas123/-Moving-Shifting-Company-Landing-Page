@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Delivery truck">
+  <defs>
+    <linearGradient id="g832" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r832" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p832" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#g832)"/>
+  <rect width="800" height="600" fill="url(#p832)"/>
+  <rect width="800" height="600" fill="url(#r832)"/>
+  <circle cx="749" cy="554" r="85" fill="#ffffff" fill-opacity="0.07"/><circle cx="576" cy="233" r="91" fill="#ffffff" fill-opacity="0.07"/><circle cx="387" cy="125" r="61" fill="#ffffff" fill-opacity="0.05"/><circle cx="611" cy="340" r="57" fill="#ffffff" fill-opacity="0.07"/><circle cx="437" cy="559" r="58" fill="#ffffff" fill-opacity="0.05"/><circle cx="104" cy="163" r="103" fill="#ffffff" fill-opacity="0.05"/><circle cx="250" cy="225" r="121" fill="#ffffff" fill-opacity="0.07"/>
+  <g transform="translate(400.0, 264.0) scale(2.0)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-30 -12h32v24h-32z"/><path d="M2 -4h14l10 10v6h-24z"/><circle cx="-18" cy="16" r="5"/><circle cx="16" cy="16" r="5"/></g>
+  <text x="400.0" y="378.0" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="27.0">Delivery truck</text>
+  
+</svg>

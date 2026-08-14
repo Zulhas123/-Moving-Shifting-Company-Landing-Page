@@ -1,0 +1,249 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var maxLead = Model.LeadTrend.Count == 0 ? 1 : Math.Max(1, Model.LeadTrend.Max(p => p.Value));
+    var maxVisit = Model.VisitTrend.Count == 0 ? 1 : Math.Max(1, Model.VisitTrend.Max(p => p.Value));
+
+    string PillClass(LeadStatus s) => "pill pill--" + s.ToString().ToLowerInvariant();
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1><i class="bi bi-speedometer2" style="color: var(--brand-primary);" aria-hidden="true"></i>Dashboard</h1>
+        <p>Live performance across leads, traffic and published content.</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline btn-sm" href="/admin/leads/export">
+            <i class="bi bi-download" aria-hidden="true"></i>Export Leads
+        </a>
+        <a class="btn btn-primary btn-sm" href="/admin/leads">
+            <i class="bi bi-inbox-fill" aria-hidden="true"></i>Open Inbox
+        </a>
+    </div>
+</div>
+
+@* ---------------------------------------------------- KPI tiles ---------------------------------------------------- *@
+<div class="row g-3 mb-4">
+    @{
+        var tiles = new[]
+        {
+            new { Label = "Total Leads",       Value = Model.TotalLeads.ToString("#,##0"),   Icon = "bi-inbox-fill",        Colour = "#1D4ED8", Bg = "#DBEAFE", Sub = $"{Model.LeadsToday} today" },
+            new { Label = "New / Unactioned",  Value = Model.NewLeads.ToString("#,##0"),     Icon = "bi-envelope-open-fill",Colour = "#B45309", Bg = "#FEF3C7", Sub = "Awaiting first contact" },
+            new { Label = "Leads This Month",  Value = Model.LeadsThisMonth.ToString("#,##0"), Icon = "bi-calendar-check-fill", Colour = "#7C3AED", Bg = "#EDE9FE", Sub = $"{Model.WonLeads} won overall" },
+            new { Label = "Page Views",        Value = Model.TotalVisits.ToString("#,##0"),  Icon = "bi-eye-fill",          Colour = "#0E7490", Bg = "#CFFAFE", Sub = $"{Model.VisitsToday} today" },
+            new { Label = "Unique Today",      Value = Model.UniqueVisitorsToday.ToString("#,##0"), Icon = "bi-people-fill",Colour = "#15803D", Bg = "#DCFCE7", Sub = "Distinct visitors" },
+            new { Label = "Conversion Rate",   Value = Model.ConversionRate.ToString("0.##") + "%", Icon = "bi-graph-up-arrow", Colour = "#BE185D", Bg = "#FCE7F3", Sub = "Leads ÷ page views" }
+        };
+    }
+
+    @foreach (var tile in tiles)
+    {
+        <div class="col-6 col-lg-4 col-xxl-2">
+            <div class="stat-tile h-100">
+                <span class="stat-tile__icon" style="color: @tile.Colour; background: @tile.Bg;" aria-hidden="true">
+                    <i class="bi @tile.Icon"></i>
+                </span>
+                <div class="stat-tile__value">@tile.Value</div>
+                <div class="stat-tile__label">@tile.Label</div>
+                <div class="stat-tile__delta" style="color: var(--admin-ink-soft);">@tile.Sub</div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ---------------------------------------------------- Trend charts ---------------------------------------------------- *@
+<div class="row g-3 mb-4">
+    <div class="col-xl-6">
+        <div class="admin-card h-100">
+            <div class="admin-card__head">
+                <h2><i class="bi bi-bar-chart-fill me-2" aria-hidden="true"></i>Leads — Last 30 Days</h2>
+                <span class="pill pill--new">@Model.LeadTrend.Sum(p => p.Value) total</span>
+            </div>
+            <div class="admin-card__body">
+                <div class="chart-bars" role="img"
+                     aria-label="Daily lead volume for the last 30 days, peaking at @maxLead">
+                    @foreach (var point in Model.LeadTrend)
+                    {
+                        <div class="chart-bar" style="height: @((point.Value * 100.0 / maxLead).ToString("0.#"))%;">
+                            <span class="chart-bar__tip">@point.Label: @point.Value</span>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-between mt-2" style="font-size: .6875rem; color: var(--admin-ink-soft);">
+                    <span>@(Model.LeadTrend.FirstOrDefault()?.Label)</span>
+                    <span>@(Model.LeadTrend.LastOrDefault()?.Label)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-card h-100">
+            <div class="admin-card__head">
+                <h2><i class="bi bi-activity me-2" aria-hidden="true"></i>Page Views — Last 30 Days</h2>
+                <span class="pill pill--qualified">@Model.VisitTrend.Sum(p => p.Value) total</span>
+            </div>
+            <div class="admin-card__body">
+                <div class="chart-bars" role="img"
+                     aria-label="Daily page views for the last 30 days, peaking at @maxVisit">
+                    @foreach (var point in Model.VisitTrend)
+                    {
+                        <div class="chart-bar" style="height: @((point.Value * 100.0 / maxVisit).ToString("0.#"))%;
+                                                      background: linear-gradient(180deg, var(--brand-accent), rgba(var(--brand-accent-rgb), .5));">
+                            <span class="chart-bar__tip">@point.Label: @point.Value</span>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-between mt-2" style="font-size: .6875rem; color: var(--admin-ink-soft);">
+                    <span>@(Model.VisitTrend.FirstOrDefault()?.Label)</span>
+                    <span>@(Model.VisitTrend.LastOrDefault()?.Label)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ---------------------------------------------------- Breakdowns ---------------------------------------------------- *@
+<div class="row g-3 mb-4">
+    @{
+        var breakdowns = new[]
+        {
+            ("Leads by Source", "bi-signpost-split-fill", Model.LeadsBySource),
+            ("Leads by Status", "bi-kanban-fill", Model.LeadsByStatus),
+            ("Top Pages", "bi-file-earmark-text-fill", Model.TopPages),
+            ("Devices", "bi-phone-fill", Model.DeviceBreakdown)
+        };
+    }
+
+    @foreach (var (title, icon, data) in breakdowns)
+    {
+        var max = data.Count == 0 ? 1 : Math.Max(1, data.Max(d => d.Value));
+
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card h-100">
+                <div class="admin-card__head">
+                    <h2><i class="bi @icon me-2" aria-hidden="true"></i>@title</h2>
+                </div>
+                <div class="admin-card__body">
+                    @if (!data.Any())
+                    {
+                        <p style="font-size: .8125rem; color: var(--admin-ink-soft); margin: 0;">No data yet.</p>
+                    }
+                    else
+                    {
+                        foreach (var row in data.Take(6))
+                        {
+                            <div class="bar-row">
+                                <span class="bar-row__label" title="@row.Label">@row.Label</span>
+                                <span class="bar-row__track">
+                                    <span class="bar-row__fill" style="width: @((row.Value * 100.0 / max).ToString("0.#"))%;"></span>
+                                </span>
+                                <span class="bar-row__value">@row.Value</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ---------------------------------------------------- Recent activity ---------------------------------------------------- *@
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="admin-card">
+            <div class="admin-card__head">
+                <h2><i class="bi bi-inbox-fill me-2" aria-hidden="true"></i>Recent Enquiries</h2>
+                <a class="btn btn-outline btn-sm" href="/admin/leads">View All</a>
+            </div>
+
+            <div class="admin-card__body admin-card__body--flush table-scroll">
+                @if (!Model.RecentLeads.Any())
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox" aria-hidden="true"></i>
+                        No enquiries yet. They will appear here as soon as the first form is submitted.
+                    </div>
+                }
+                else
+                {
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th><th>Contact</th><th>Service</th>
+                                <th>Source</th><th>Status</th><th>Received</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var lead in Model.RecentLeads)
+                            {
+                                <tr class="@(lead.IsRead ? "" : "is-unread")">
+                                    <td>
+                                        <strong>@lead.FullName</strong>
+                                        @if (!lead.IsRead)
+                                        {
+                                            <span class="pill pill--new ms-1">New</span>
+                                        }
+                                    </td>
+                                    <td style="font-size: .8125rem;">
+                                        <a href="mailto:@lead.Email">@lead.Email</a><br />
+                                        <a href="tel:@lead.Phone">@lead.Phone</a>
+                                    </td>
+                                    <td style="font-size: .8125rem;">@(lead.ServiceInterest ?? "—")</td>
+                                    <td><span class="pill pill--off">@lead.Source</span></td>
+                                    <td><span class="@PillClass(lead.Status)">@lead.Status</span></td>
+                                    <td style="font-size: .8125rem; color: var(--admin-ink-soft);">
+                                        @ViewHelpers.TimeAgo(lead.CreatedAtUtc)
+                                    </td>
+                                    <td class="text-end">
+                                        <a class="icon-btn" href="/admin/leads/details/@lead.Id" aria-label="Open lead @lead.Id">
+                                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="admin-card mb-3">
+            <div class="admin-card__head"><h2><i class="bi bi-collection-fill me-2" aria-hidden="true"></i>Content Summary</h2></div>
+            <div class="admin-card__body">
+                <div class="hours-row"><span>Active services</span><strong>@Model.ActiveServices</strong></div>
+                <div class="hours-row"><span>Portfolio projects</span><strong>@Model.PortfolioCount</strong></div>
+                <div class="hours-row"><span>Testimonials</span><strong>@Model.TestimonialCount</strong></div>
+                <div class="hours-row"><span>Published posts</span><strong>@Model.PublishedPosts</strong></div>
+                <div class="hours-row"><span>Newsletter subscribers</span><strong>@Model.Subscribers</strong></div>
+                @if (User.IsInRole(AppRoles.Administrator))
+                {
+                    <div class="hours-row">
+                        <span>Logged errors</span>
+                        <strong style="color: @(Model.UnresolvedErrors > 0 ? "#B91C1C" : "inherit");">
+                            @Model.UnresolvedErrors
+                        </strong>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card__head"><h2><i class="bi bi-lightning-charge-fill me-2" aria-hidden="true"></i>Quick Actions</h2></div>
+            <div class="admin-card__body d-grid gap-2">
+                <a class="btn btn-outline btn-sm" href="/admin/blog/create"><i class="bi bi-pencil-square"></i>Write a Blog Post</a>
+                <a class="btn btn-outline btn-sm" href="/admin/services/create"><i class="bi bi-plus-lg"></i>Add a Service</a>
+                <a class="btn btn-outline btn-sm" href="/admin/testimonials/create"><i class="bi bi-chat-quote"></i>Add a Testimonial</a>
+                <a class="btn btn-outline btn-sm" href="/admin/media"><i class="bi bi-cloud-arrow-up"></i>Upload Media</a>
+                @if (User.IsInRole(AppRoles.Administrator))
+                {
+                    <a class="btn btn-outline btn-sm" href="/admin/settings"><i class="bi bi-gear"></i>Site Settings</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

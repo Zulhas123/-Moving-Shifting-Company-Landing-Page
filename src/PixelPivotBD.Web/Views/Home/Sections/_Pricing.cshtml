@@ -1,0 +1,77 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+
+@if (Model.PricingPlans.Any())
+{
+    <section class="section section--gradient" id="pricing">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-tags-fill" aria-hidden="true"></i>Pricing Plans</span>
+                <h2 class="section-title">Transparent Packages, <span class="text-gradient">Zero Hidden Charges</span></h2>
+                <p class="section-subtitle">
+                    Every package below includes labour, materials, transport and insurance. The figure you see
+                    is the figure on the invoice.
+                </p>
+            </div>
+
+            <div class="row g-4 justify-content-center align-items-stretch">
+                @foreach (var (plan, index) in Model.PricingPlans.Select((p, i) => (p, i)))
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="price-card @(plan.IsMostPopular ? "price-card--featured" : "")"
+                             data-reveal="zoom" data-reveal-delay="@(index * 110)">
+
+                            @if (!string.IsNullOrWhiteSpace(plan.BadgeText))
+                            {
+                                <span class="price-card__badge">@plan.BadgeText</span>
+                            }
+
+                            <span class="icon-badge @(plan.IsMostPopular ? "icon-badge--accent" : "")" aria-hidden="true">
+                                <i class="bi @plan.IconClass"></i>
+                            </span>
+
+                            <h3 style="font-size: var(--text-xl); margin-bottom: .25rem;">@plan.Name</h3>
+                            <p style="font-size: var(--text-sm); color: var(--ink-500); margin-bottom: 0;">@plan.Description</p>
+
+                            <div class="price-card__amount">
+                                @ViewHelpers.Money(plan.Price, plan.CurrencySymbol)
+                                @if (plan.OldPrice.HasValue && plan.OldPrice > plan.Price)
+                                {
+                                    <span class="price-card__old">@ViewHelpers.Money(plan.OldPrice.Value, plan.CurrencySymbol)</span>
+                                }
+                            </div>
+                            <span class="price-card__period">@plan.BillingPeriod</span>
+
+                            @{
+                                var features = ViewHelpers.ToLines(plan.Features);
+                            }
+                            <ul class="price-card__features">
+                                @foreach (var raw in features)
+                                {
+                                    var (text, included) = ViewHelpers.ParseFeature(raw);
+                                    <li class="@(included ? "yes" : "no")">
+                                        <i class="bi @(included ? "bi-check-circle-fill" : "bi-x-circle")" aria-hidden="true"></i>
+                                        <span>@text</span>
+                                        <span class="visually-hidden">@(included ? "included" : "not included")</span>
+                                    </li>
+                                }
+                            </ul>
+
+                            <a class="btn @(plan.IsMostPopular ? "btn-accent" : "btn-outline") btn-block"
+                               href="@plan.CtaUrl"
+                               data-plan-name="@plan.Name">
+                                @plan.CtaText<i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <p class="text-center mt-5 mb-0" data-reveal style="color: var(--ink-500); font-size: var(--text-sm);">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                Final pricing depends on inventory volume, distance and floor access — confirmed free of charge at survey.
+            </p>
+        </div>
+    </section>
+}

@@ -1,0 +1,156 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var banners = Model.HeroBanners.Any() ? Model.HeroBanners : new[] { new HeroBanner
+    {
+        Eyebrow = "Welcome",
+        Headline = $"{Model.Settings.CompanyName}",
+        SubHeadline = Model.Settings.Tagline,
+        PrimaryCtaText = "Get Started",
+        PrimaryCtaUrl = "#contact"
+    }};
+
+    var primary = banners.First();
+}
+
+<section class="hero" id="home" data-hero-pointer>
+
+    @* ---- Background media: each slide cross-fades over the last ---- *@
+    <div class="hero-slides" aria-hidden="true">
+        @foreach (var (banner, index) in banners.Select((b, i) => (b, i)))
+        {
+            <div class="hero-slide @(index == 0 ? "is-active" : "")">
+                <div class="hero__media">
+                    @if (!string.IsNullOrWhiteSpace(banner.BackgroundVideoUrl))
+                    {
+                        <video autoplay muted loop playsinline
+                               poster="@banner.BackgroundImageUrl"
+                               preload="@(index == 0 ? "auto" : "none")">
+                            <source src="@banner.BackgroundVideoUrl" type="video/mp4" />
+                        </video>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(banner.BackgroundImageUrl))
+                    {
+                        <img src="@banner.BackgroundImageUrl" alt=""
+                             loading="@(index == 0 ? "eager" : "lazy")"
+                             fetchpriority="@(index == 0 ? "high" : "low")"
+                             decoding="async" width="1920" height="1080" />
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="hero__grid" aria-hidden="true"></div>
+
+    <div class="orb orb--accent" style="width: 380px; height: 380px; top: -8%; right: 6%;" aria-hidden="true"></div>
+    <div class="orb orb--primary" style="width: 460px; height: 460px; bottom: -14%; left: -6%;" aria-hidden="true"></div>
+
+    <div class="container-xxl hero__content">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+                <span class="eyebrow" data-reveal style="background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: var(--brand-accent);">
+                    <i class="bi bi-patch-check-fill" aria-hidden="true"></i>@primary.Eyebrow
+                </span>
+
+                <h1 class="hero__title" data-reveal data-reveal-delay="80">
+                    @ViewHelpers.HighlightHeadline(primary.Headline, primary.HighlightedWords)
+                </h1>
+
+                <p class="hero__lead" data-reveal data-reveal-delay="160">@primary.SubHeadline</p>
+
+                @* ---- Primary conversion actions ---- *@
+                <div class="hero__cta-row" data-reveal data-reveal-delay="240">
+                    @if (!string.IsNullOrWhiteSpace(primary.PrimaryCtaText))
+                    {
+                        <a class="btn btn-accent btn-lg btn-pulse" href="@primary.PrimaryCtaUrl">
+                            <i class="bi bi-calculator-fill" aria-hidden="true"></i>@primary.PrimaryCtaText
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(primary.SecondaryCtaText))
+                    {
+                        <a class="btn btn-ghost-light btn-lg" href="@primary.SecondaryCtaUrl">
+                            <i class="bi bi-calendar2-check" aria-hidden="true"></i>@primary.SecondaryCtaText
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Settings.PrimaryPhone))
+                    {
+                        <a class="btn btn-ghost-light btn-lg" href="@ViewHelpers.TelHref(Model.Settings.PrimaryPhone)">
+                            <i class="bi bi-telephone-fill" aria-hidden="true"></i>Call Now
+                        </a>
+                    }
+                </div>
+
+                @* ---- Rating + trust badges ---- *@
+                <div class="hero__trust" data-reveal data-reveal-delay="320">
+                    <div class="hero__trust-item">
+                        <span class="hero__trust-icon"><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                        <span>
+                            <span class="hero__trust-title">@Model.AverageRating.ToString("0.0") / 5.0 Rating</span>
+                            <span class="hero__trust-sub">From @Model.Testimonials.Count.ToString("#,##0")+ verified reviews</span>
+                        </span>
+                    </div>
+
+                    @foreach (var badge in Model.TrustBadges.Take(3))
+                    {
+                        <div class="hero__trust-item">
+                            <span class="hero__trust-icon"><i class="bi @badge.IconClass" aria-hidden="true"></i></span>
+                            <span>
+                                <span class="hero__trust-title">@badge.Title</span>
+                                <span class="hero__trust-sub">@badge.Subtitle</span>
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* ---- 3D art column ---- *@
+            <div class="col-lg-6">
+                <div class="hero__art" data-reveal="right" data-reveal-delay="220">
+
+                    <div class="hero__art-main photo-3d float-3d" data-pointer-depth="20"
+                         style="aspect-ratio: 4 / 3;">
+                        <img class="photo-3d__img lazy-fade"
+                             src="@(primary.ForegroundImageUrl ?? primary.BackgroundImageUrl ?? "/images/hero/hero-1.svg")"
+                             alt="@Model.Settings.CompanyName professional moving crew at work"
+                             loading="eager" decoding="async" width="800" height="600" />
+                    </div>
+
+                    <div class="hero__badge-float hero__badge-float--tl float-3d float-3d--slow"
+                         data-pointer-depth="34" aria-hidden="true">
+                        <span class="hero__trust-icon" style="background: var(--primary-100); color: var(--brand-primary);">
+                            <i class="bi bi-shield-fill-check"></i>
+                        </span>
+                        <span>
+                            <strong>100% Insured</strong>
+                            <span>Every consignment covered</span>
+                        </span>
+                    </div>
+
+                    <div class="hero__badge-float hero__badge-float--br float-3d float-3d--delay"
+                         data-pointer-depth="46" aria-hidden="true">
+                        <span class="hero__trust-icon" style="background: var(--accent-soft); color: var(--accent-strong);">
+                            <i class="bi bi-clock-history"></i>
+                        </span>
+                        <span>
+                            <strong>On-Time or 10% Off</strong>
+                            <span>Written delivery guarantee</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (banners.Count() > 1)
+        {
+            <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides"></div>
+        }
+    </div>
+
+    <a class="hero__scroll-cue" href="#about" aria-label="Scroll to About section">
+        <span>Scroll</span>
+        <i class="bi bi-chevron-double-down" aria-hidden="true"></i>
+    </a>
+</section>

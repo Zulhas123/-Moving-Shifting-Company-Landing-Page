@@ -1,0 +1,53 @@
+@model SiteSettings
+@using PixelPivotBD.Web.Models
+@{
+    ViewData["Settings"] = Model;
+    ViewData["HeaderSolid"] = true;
+    ViewData["Title"] = $"{ViewBag.Title} — {Model.CompanyName}";
+    ViewData["FooterModel"] = new FooterViewModel(Model, Array.Empty<SocialLink>(), Array.Empty<Service>());
+    ViewData["Seo"] = new SeoSetting { RobotsDirective = "noindex, nofollow" };
+}
+
+<section class="section" style="padding-top: calc(var(--topbar-height) + 4rem); min-height: 70vh;">
+    <div class="container-xxl text-center">
+
+        <div style="font-family: var(--font-heading); font-size: clamp(6rem, 22vw, 12rem); font-weight: 800; line-height: 1;"
+             class="text-gradient float-3d" aria-hidden="true">
+            @ViewBag.StatusCode
+        </div>
+
+        <h1 style="font-size: var(--text-3xl);">@ViewBag.Title</h1>
+
+        <p style="color: var(--ink-500); max-width: 560px; margin-inline: auto;">@ViewBag.Detail</p>
+
+        <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+            <a class="btn btn-primary btn-lg" href="/">
+                <i class="bi bi-house-fill" aria-hidden="true"></i>Back to Home
+            </a>
+            <a class="btn btn-outline btn-lg" href="/#contact">
+                <i class="bi bi-headset" aria-hidden="true"></i>Contact Support
+            </a>
+        </div>
+
+        <div class="row g-3 justify-content-center mt-5" style="max-width: 760px; margin-inline: auto;">
+            <div class="col-sm-4">
+                <a class="card-premium d-block text-center" href="/#services" style="padding: var(--space-4); color: inherit;">
+                    <i class="bi bi-grid-3x3-gap-fill" style="font-size: 1.5rem; color: var(--brand-primary);" aria-hidden="true"></i>
+                    <span style="display: block; font-weight: 600; font-size: var(--text-sm); margin-top: .5rem;">Our Services</span>
+                </a>
+            </div>
+            <div class="col-sm-4">
+                <a class="card-premium d-block text-center" href="/blog" style="padding: var(--space-4); color: inherit;">
+                    <i class="bi bi-newspaper" style="font-size: 1.5rem; color: var(--brand-primary);" aria-hidden="true"></i>
+                    <span style="display: block; font-weight: 600; font-size: var(--text-sm); margin-top: .5rem;">Read the Blog</span>
+                </a>
+            </div>
+            <div class="col-sm-4">
+                <a class="card-premium d-block text-center" href="/documentation" style="padding: var(--space-4); color: inherit;">
+                    <i class="bi bi-book-half" style="font-size: 1.5rem; color: var(--brand-primary);" aria-hidden="true"></i>
+                    <span style="display: block; font-weight: 600; font-size: var(--text-sm); margin-top: .5rem;">User Manual</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

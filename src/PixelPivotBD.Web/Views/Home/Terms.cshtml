@@ -1,0 +1,94 @@
+@model LandingPageViewModel
+@using PixelPivotBD.Web.Models
+@{
+    var s = Model.Settings;
+
+    ViewData["Settings"] = s;
+    ViewData["SocialLinks"] = Model.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(s, Model.SocialLinks, Model.Services);
+    ViewData["Title"] = $"Terms of Service — {s.CompanyName}";
+    ViewData["MetaDescription"] = $"The terms governing relocation services provided by {s.CompanyName}.";
+    ViewData["Seo"] = new SeoSetting { CanonicalUrl = "/terms", RobotsDirective = "index, follow" };
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    "Terms of Service",
+    $"Last updated {DateTime.UtcNow:dd MMMM yyyy}. These terms govern every booking made with us.",
+    "Legal"))
+
+<section class="section">
+    <div class="container-xxl">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="article-body" data-reveal style="font-size: var(--text-base); line-height: 1.85;">
+
+                    <h2>1. Acceptance of Terms</h2>
+                    <p>By requesting a quotation or booking a service with @s.CompanyName, you accept these terms.
+                    If you do not agree with them, please do not use our services.</p>
+
+                    <h2>2. Quotations</h2>
+                    <p>Quotations issued after an on-site survey are fixed and valid for 30 days. Quotations given
+                    over the phone without a survey are estimates and may be revised once the inventory is confirmed.
+                    Where you add items after the survey, additional charges may apply and will be agreed with you
+                    before work continues.</p>
+
+                    <h2>3. Booking and Payment</h2>
+                    <ul>
+                        <li>A booking is confirmed when we issue a written confirmation with a job reference</li>
+                        <li>Payment is due on completion unless credit terms have been agreed in writing</li>
+                        <li>We accept bKash, Nagad, Rocket, bank transfer, cards and cash</li>
+                        <li>Corporate accounts may apply for 15-day terms after verification</li>
+                    </ul>
+
+                    <h2>4. Cancellation and Rescheduling</h2>
+                    <ul>
+                        <li>Cancel more than 48 hours before the move: no charge</li>
+                        <li>Cancel within 48 hours: 25% of the quoted value</li>
+                        <li>Cancel on the day, after the crew has been dispatched: 50% of the quoted value</li>
+                        <li>Rescheduling more than 24 hours in advance is free of charge</li>
+                    </ul>
+
+                    <h2>5. Items We Cannot Transport</h2>
+                    <p>For safety and legal reasons we cannot carry flammable liquids, gas cylinders, explosives,
+                    ammunition, corrosive chemicals, illegal substances, live animals or perishable food. Cash,
+                    jewellery and legal documents should travel with you personally.</p>
+
+                    <h2>6. Insurance and Liability</h2>
+                    <p>Every consignment carries comprehensive transit insurance at no additional cost. Items of
+                    exceptional value must be declared before the move and can be additionally covered at 0.5% of
+                    declared value. Our liability is limited to the insured value of the goods. We are not liable for
+                    pre-existing damage, damage to items packed by the customer, or delays caused by weather, traffic
+                    restrictions, strikes or events outside our reasonable control.</p>
+
+                    <h2>7. Claims</h2>
+                    <p>Damage must be reported within 48 hours of delivery with supporting photographs. We assess
+                    claims within three working days and settle valid claims within fourteen days.</p>
+
+                    <h2>8. Customer Responsibilities</h2>
+                    <ul>
+                        <li>Ensure access, parking and lift availability at both addresses</li>
+                        <li>Obtain any building or society permissions required for the move</li>
+                        <li>Be present, or nominate a representative, at loading and unloading</li>
+                        <li>Declare fragile, heavy or high-value items before the move</li>
+                    </ul>
+
+                    <h2>9. Storage</h2>
+                    <p>Storage is billed monthly in advance. Goods may be withheld against unpaid storage charges
+                    after 60 days' notice, in accordance with applicable law.</p>
+
+                    <h2>10. Governing Law</h2>
+                    <p>These terms are governed by the laws of @s.Country. Disputes fall under the exclusive
+                    jurisdiction of the courts of @s.City.</p>
+
+                    <h2>11. Contact</h2>
+                    <p>
+                        @s.CompanyName<br />
+                        @s.AddressLine, @s.City @s.PostalCode<br />
+                        Email: <a href="mailto:@s.PrimaryEmail">@s.PrimaryEmail</a><br />
+                        Phone: <a href="@ViewHelpers.TelHref(s.PrimaryPhone)">@s.PrimaryPhone</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

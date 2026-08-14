@@ -1,0 +1,25 @@
+@model LandingPageViewModel
+
+@if (Model.Statistics.Any())
+{
+    <div class="stats-strip">
+        <div class="container-xxl">
+            <div class="stats-card" data-reveal="zoom">
+                <div class="row g-4">
+                    @foreach (var (stat, index) in Model.Statistics.Select((s, i) => (s, i)))
+                    {
+                        <div class="col-6 col-md-4 col-xl-2">
+                            <div class="stat-item" data-reveal data-reveal-delay="@(index * 70)">
+                                <span class="stat-item__icon"><i class="bi @stat.IconClass" aria-hidden="true"></i></span>
+                                <div class="counter">
+                                    @stat.Prefix<span data-count-to="@stat.Value" data-count-duration="2200">0</span>@stat.Suffix
+                                </div>
+                                <span class="stat-item__label">@stat.Label</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

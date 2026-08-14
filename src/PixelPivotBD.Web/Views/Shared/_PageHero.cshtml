@@ -1,0 +1,48 @@
+@model PixelPivotBD.Web.Models.PageHeroViewModel
+
+@* Compact banner used by inner pages (blog, detail, legal, docs) in place of the tall hero. *@
+<section class="section" id="page-hero"
+         style="padding-block: calc(var(--topbar-height) + 3.5rem) var(--space-7);
+                background: linear-gradient(135deg, var(--brand-secondary), var(--primary-900));
+                color: var(--white); position: relative; overflow: hidden;">
+
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="orb orb--accent" style="width: 320px; height: 320px; top: -20%; right: 4%; opacity: .3;" aria-hidden="true"></div>
+
+    <div class="container-xxl" style="position: relative; z-index: 1;">
+        <nav aria-label="Breadcrumb">
+            <ol class="d-flex flex-wrap gap-2 p-0 m-0 mb-3"
+                style="list-style: none; font-size: var(--text-sm); color: rgba(255,255,255,.6);">
+                @foreach (var (crumb, index) in Model.Breadcrumbs.Select((c, i) => (c, i)))
+                {
+                    <li class="d-flex align-items-center gap-2">
+                        @if (index > 0)
+                        {
+                            <i class="bi bi-chevron-right" style="font-size: .7rem;" aria-hidden="true"></i>
+                        }
+                        @if (string.IsNullOrWhiteSpace(crumb.Url))
+                        {
+                            <span aria-current="page" style="color: var(--brand-accent);">@crumb.Label</span>
+                        }
+                        else
+                        {
+                            <a href="@crumb.Url" style="color: rgba(255,255,255,.75);">@crumb.Label</a>
+                        }
+                    </li>
+                }
+            </ol>
+        </nav>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Eyebrow))
+        {
+            <span class="chip chip--accent mb-3">@Model.Eyebrow</span>
+        }
+
+        <h1 style="color: var(--white); font-size: var(--text-4xl); max-width: 900px;">@Model.Title</h1>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <p style="color: rgba(255,255,255,.8); max-width: 700px; margin-bottom: 0;">@Model.Subtitle</p>
+        }
+    </div>
+</section>

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PixelPivotBD.Application/PixelPivotBD.Application.csproj" />
+    <Project Path="src/PixelPivotBD.Domain/PixelPivotBD.Domain.csproj" />
+    <Project Path="src/PixelPivotBD.Infrastructure/PixelPivotBD.Infrastructure.csproj" />
+    <Project Path="src/PixelPivotBD.Web/PixelPivotBD.Web.csproj" />
+  </Folder>
+</Solution>

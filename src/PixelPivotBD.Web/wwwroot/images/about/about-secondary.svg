@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="Labelled cartons">
+  <defs>
+    <linearGradient id="g12" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3A6B"/>
+      <stop offset="55%" stop-color="#0E2148"/>
+      <stop offset="100%" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <radialGradient id="r12" cx="78%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F5A524" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F5A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p12" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="360" fill="url(#g12)"/>
+  <rect width="360" height="360" fill="url(#p12)"/>
+  <rect width="360" height="360" fill="url(#r12)"/>
+  <circle cx="242" cy="137" r="67" fill="#ffffff" fill-opacity="0.07"/><circle cx="341" cy="179" r="34" fill="#ffffff" fill-opacity="0.05"/><circle cx="5" cy="191" r="55" fill="#ffffff" fill-opacity="0.05"/><circle cx="329" cy="235" r="69" fill="#ffffff" fill-opacity="0.07"/><circle cx="116" cy="285" r="25" fill="#ffffff" fill-opacity="0.07"/><circle cx="319" cy="74" r="53" fill="#ffffff" fill-opacity="0.05"/><circle cx="83" cy="173" r="38" fill="#ffffff" fill-opacity="0.03"/>
+  <g transform="translate(180.0, 158.4) scale(1.2)" fill="none" stroke="#F5A524" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.92"><path d="M-22 -14 0 -24l22 10v20L0 26l-22-10z"/><path d="M-22 -14 0 -4l22 -10M0 -4v30"/></g>
+  <text x="180.0" y="226.8" text-anchor="middle" fill="#ffffff" fill-opacity="0.88"
+        font-family="Sora,Segoe UI,sans-serif" font-weight="700" font-size="16.2">Labelled cartons</text>
+  
+</svg>

@@ -1,0 +1,38 @@
+@model LandingPageViewModel
+
+@if (Model.ProcessSteps.Any())
+{
+    <section class="section section--muted" id="process">
+        <div class="container-xxl">
+
+            <div class="section-head" data-reveal>
+                <span class="eyebrow"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i>How We Work</span>
+                <h2 class="section-title">Five Steps From First Call to <span class="text-gradient">Final Handover</span></h2>
+                <p class="section-subtitle">
+                    A defined process is what turns a stressful move into a scheduled one. Here is exactly what happens, and when.
+                </p>
+            </div>
+
+            <div class="process-line">
+                <div class="row g-4 g-lg-3">
+                    @foreach (var (step, index) in Model.ProcessSteps.Select((s, i) => (s, i)))
+                    {
+                        <div class="col-6 col-lg">
+                            <div class="process-step" data-reveal="zoom" data-reveal-delay="@(index * 110)">
+
+                                @* The medallion flips on hover to reveal the step's icon. *@
+                                <div class="process-step__num">
+                                    <span>@step.StepLabel</span>
+                                    <span class="process-step__icon"><i class="bi @step.IconClass" aria-hidden="true"></i></span>
+                                </div>
+
+                                <h3 style="font-size: var(--text-base);">@step.Title</h3>
+                                <p style="font-size: var(--text-sm); color: var(--ink-500); margin: 0;">@step.Description</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}

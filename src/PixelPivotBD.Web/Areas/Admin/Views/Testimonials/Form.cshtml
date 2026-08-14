@@ -1,0 +1,157 @@
+@model Testimonial
+@{
+    var mode = ViewData["FormMode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    var name = ViewData["DisplayName"] as string ?? "Item";
+
+    ViewData["Title"] = $"{mode} — {name}";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>
+            <i class="bi @(ViewData["Icon"])" style="color: var(--brand-primary);" aria-hidden="true"></i>
+            @(isEdit ? "Edit" : "Add") @name.TrimEnd('s')
+        </h1>
+        <p>@ViewData["Description"]</p>
+    </div>
+
+    <a class="btn btn-outline" href="/admin/testimonials">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to list
+    </a>
+</div>
+
+<form class="admin-form" method="post" action="/admin/testimonials/@(isEdit ? "edit" : "create")" data-dirty-guard>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-inline alert-inline--error show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>
+                Please correct the following:
+                @string.Join(" ", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+            </span>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div class="admin-card">
+                <div class="admin-card__body">
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-person" aria-hidden="true"></i>Customer
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="f-CustomerName">Customer Name<span class="req">*</span></label>
+                <input class="form-control" id="f-CustomerName" name="CustomerName" type="text" value="@Model.CustomerName" required maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Designation">Designation</label>
+                <input class="form-control" id="f-Designation" name="Designation" type="text" value="@Model.Designation" maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Company">Company</label>
+                <input class="form-control" id="f-Company" name="Company" type="text" value="@Model.Company" maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Location">Location</label>
+                <input class="form-control" id="f-Location" name="Location" type="text" value="@Model.Location" maxlength="150" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-ServiceUsed">Service Used</label>
+                <input class="form-control" id="f-ServiceUsed" name="ServiceUsed" type="text" value="@Model.ServiceUsed" maxlength="120" />
+                <span class="form-hint">Shown as a chip on the review card.</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-ReviewedOn">Review Date</label>
+                <input class="form-control" id="f-ReviewedOn" name="ReviewedOn" type="date" value="@(Model.ReviewedOn?.ToString("yyyy-MM-dd"))" />
+            </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section__title">
+                <i class="bi bi-chat-quote" aria-hidden="true"></i>Review
+            </div>
+
+            <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label" for="f-Message">Review Text<span class="req">*</span></label>
+                <textarea class="form-control" id="f-Message" name="Message" rows="5" required>@Model.Message</textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="f-Rating">Rating (1–5)</label>
+                <input class="form-control" id="f-Rating" name="Rating" type="number" value="@Model.Rating" min="1" max="5" />
+            </div>
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" id="f-IsFeatured" name="IsFeatured" type="checkbox" value="true" @(Model.IsFeatured ? "checked" : "") />
+                    <input type="hidden" name="IsFeatured" value="false" />
+                    <label class="form-check-label" for="f-IsFeatured">Feature this review</label>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label" for="f-PhotoUrl">Customer Photo</label>
+                <div class="image-picker">
+                    <img class="image-picker__preview" id="p-PhotoUrl" alt=""
+                         src="@(string.IsNullOrWhiteSpace(Model.PhotoUrl) ? "/images/placeholder.svg" : Model.PhotoUrl)" />
+                    <div class="flex-grow-1">
+                        <input class="form-control mb-2" id="f-PhotoUrl" name="PhotoUrl" type="text" value="@Model.PhotoUrl"
+                               data-image-input="#p-PhotoUrl" placeholder="/images/example.jpg" maxlength="400" />
+                        <label class="btn btn-outline btn-sm mb-0" data-upload-label>
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>Upload
+                            <input type="file" accept="image/*" hidden
+                                   data-quick-upload="#f-PhotoUrl" data-folder="testimonials" />
+                        </label>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="admin-card" style="position: sticky; top: calc(var(--admin-topbar-h) + 1rem);">
+                <div class="admin-card__head"><h2>Publish</h2></div>
+
+                <div class="admin-card__body">
+                    <div class="mb-3">
+                        <label class="form-label" for="f-DisplayOrder">Display Order</label>
+                        <input class="form-control" id="f-DisplayOrder" name="DisplayOrder" type="number"
+                               value="@Model.DisplayOrder" min="0" />
+                        <span class="form-hint">Lower numbers appear first. Leave at 0 to append to the end.</span>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" id="f-IsActive" name="IsActive" type="checkbox"
+                               value="true" checked="@(Model.IsActive || !isEdit)" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="form-check-label" for="f-IsActive">Visible on the website</label>
+                    </div>
+
+                    @if (isEdit)
+                    {
+                        <div class="hours-row"><span>Created</span><span>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</span></div>
+                        @if (Model.UpdatedAtUtc.HasValue)
+                        {
+                            <div class="hours-row"><span>Updated</span><span>@Model.UpdatedAtUtc.Value.ToString("dd MMM yyyy")</span></div>
+                        }
+                    }
+
+                    <button class="btn btn-primary btn-block mt-3" type="submit">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>@(isEdit ? "Save Changes" : "Create")
+                    </button>
+
+                    <a class="btn btn-outline btn-block mt-2" href="/admin/testimonials">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

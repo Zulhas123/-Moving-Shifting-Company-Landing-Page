@@ -1,0 +1,133 @@
+@model IReadOnlyList<BlogPost>
+@using PixelPivotBD.Web.Models
+@{
+    var landing = ViewBag.Landing as LandingPageViewModel ?? new LandingPageViewModel();
+    var seo = ViewBag.Seo as SeoSetting ?? new SeoSetting();
+
+    ViewData["Settings"] = landing.Settings;
+    ViewData["Seo"] = seo;
+    ViewData["SocialLinks"] = landing.SocialLinks;
+    ViewData["FooterModel"] = new FooterViewModel(landing.Settings, landing.SocialLinks, landing.Services);
+    ViewData["Title"] = seo.MetaTitle ?? $"Blog — {landing.Settings.CompanyName}";
+
+    var page = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var activeCategory = ViewBag.Category as string;
+    var query = ViewBag.Query as string;
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+}
+
+@await Html.PartialAsync("_PageHero", new PageHeroViewModel(
+    "Moving Guides, Packing Tips & Company News",
+    "Practical advice from a team that has completed more than twelve thousand relocations.",
+    "Our Blog",
+    new[] { new Breadcrumb("Home", "/"), new Breadcrumb("Blog", null) }))
+
+<section class="section">
+    <div class="container-xxl">
+
+        @* ---- Search + category filter ---- *@
+        <div class="row g-3 align-items-center mb-5" data-reveal>
+            <div class="col-lg-5">
+                <form method="get" action="/blog" role="search">
+                    <div class="d-flex gap-2">
+                        <label class="visually-hidden" for="blog-search">Search articles</label>
+                        <input class="form-control" id="blog-search" type="search" name="q" value="@query"
+                               placeholder="Search articles…" />
+                        <button class="btn btn-primary" type="submit" aria-label="Search">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="filter-bar justify-content-lg-end mb-0">
+                    <a class="filter-btn @(string.IsNullOrEmpty(activeCategory) ? "is-active" : "")" href="/blog">All</a>
+                    @foreach (var category in categories)
+                    {
+                        <a class="filter-btn @(activeCategory == category ? "is-active" : "")"
+                           href="/blog?category=@Uri.EscapeDataString(category)">@category</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5" data-reveal>
+                <span class="icon-badge mx-auto" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <h2 style="font-size: var(--text-xl);">No articles found</h2>
+                <p style="color: var(--ink-500);">Try a different search term or browse all categories.</p>
+                <a class="btn btn-outline" href="/blog">Clear filters</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var (post, index) in Model.Select((p, i) => (p, i)))
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card-premium h-100 d-flex flex-column p-0 overflow-hidden"
+                                 data-reveal data-reveal-delay="@(index % 3 * 90)">
+
+                            <a href="/blog/@post.Slug" class="photo-3d" style="aspect-ratio: 16 / 10; display: block;"
+                               aria-label="Read @post.Title">
+                                <img class="photo-3d__img lazy-fade"
+                                     src="@(post.CoverImageUrl ?? "/images/blog/placeholder.svg")"
+                                     alt="@post.Title" loading="lazy" decoding="async" width="600" height="375" />
+
+                                @if (post.IsFeatured)
+                                {
+                                    <span class="chip chip--accent" style="position: absolute; top: 1rem; left: 1rem; z-index: 2;">
+                                        <i class="bi bi-star-fill" aria-hidden="true"></i>Featured
+                                    </span>
+                                }
+                            </a>
+
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                                    <span class="chip">@post.Category</span>
+                                    <span style="font-size: var(--text-xs); color: var(--ink-400);">
+                                        <i class="bi bi-clock" aria-hidden="true"></i> @post.ReadTimeMinutes min read
+                                    </span>
+                                </div>
+
+                                <h2 style="font-size: var(--text-lg);">
+                                    <a href="/blog/@post.Slug" style="color: inherit;">@post.Title</a>
+                                </h2>
+
+                                <p style="font-size: var(--text-sm); color: var(--ink-500);">
+                                    @ViewHelpers.Excerpt(post.Summary, 130)
+                                </p>
+
+                                <div class="d-flex align-items-center justify-content-between mt-auto pt-3"
+                                     style="border-top: 1px solid var(--ink-100); font-size: var(--text-xs); color: var(--ink-400);">
+                                    <span><i class="bi bi-person-circle" aria-hidden="true"></i> @post.AuthorName</span>
+                                    <time datetime="@post.PublishedOnUtc.ToString("yyyy-MM-dd")">
+                                        @post.PublishedOnUtc.ToString("dd MMM yyyy")
+                                    </time>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+
+            @if (totalPages > 1)
+            {
+                <nav class="d-flex justify-content-center gap-2 mt-5" aria-label="Blog pagination">
+                    @for (var p = 1; p <= totalPages; p++)
+                    {
+                        var url = $"/blog?page={p}" +
+                                  (string.IsNullOrEmpty(activeCategory) ? "" : $"&category={Uri.EscapeDataString(activeCategory)}") +
+                                  (string.IsNullOrEmpty(query) ? "" : $"&q={Uri.EscapeDataString(query)}");
+
+                        <a class="filter-btn @(p == page ? "is-active" : "")" href="@url"
+                           aria-current="@(p == page ? "page" : null)">@p</a>
+                    }
+                </nav>
+            }
+        }
+    </div>
+</section>
